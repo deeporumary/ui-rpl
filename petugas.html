@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manajemen User | SIPMAS Admin</title>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+<style>
+:root {
+  --primary: #364C84;
+  --primary-light: #4C63A8;
+  --primary-soft: #EEF1FB;
+  --bg: #F6F8FC;
+  --text: #2E3A59;
+  font-family: 'Poppins', sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { display: flex; min-height: 100vh; background: var(--bg); }
+
+/* SIDEBAR */
+.sidebar {
+  width: 250px;
+  background: var(--primary);
+  color: #fff;
+  padding: 28px 22px;
+  display: flex;
+  flex-direction: column;
+}
+.sidebar h2 {
+  font-size: 22px;
+  margin-bottom: 40px;
+  text-align: center;
+  font-weight: 600;
+}
+.sidebar a {
+  color: #ffffffcc;
+  text-decoration: none;
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  transition: .25s;
+}
+.sidebar a.active, .sidebar a:hover {
+  background: rgba(255,255,255,0.18);
+  color: #fff;
+}
+
+/* MAIN CONTENT */
+.main-content { flex: 1; padding: 30px 40px; }
+
+/* HEADER */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+header h1 {
+  font-size: 26px;
+  color: var(--primary);
+  font-weight: 600;
+}
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  color: var(--primary);
+}
+
+/* TABLE WRAPPER */
+.table-container {
+  background: #fff;
+  border-radius: 14px;
+  padding: 25px;
+  box-shadow: 0 4px 16px rgba(54,76,132,0.08);
+  border: 1px solid #e2e7f7;
+}
+
+.table-container h3 {
+  color: var(--primary);
+  margin-bottom: 15px;
+  font-size: 18px;
+}
+
+/* TABLE STYLE */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+thead {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+th, td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid #eef;
+}
+tr:hover { background: #f9fbff; }
+
+/* STATUS ROLE */
+.role {
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 13px;
+  text-transform: capitalize;
+}
+.role.admin { background: #E4F6E9; color: #0A8A3A; }
+.role.petugas { background: #FFF6E0; color: #E6A700; }
+.role.masyarakat { background: #E8EDFC; color: var(--primary); }
+
+/* ACTION BUTTONS */
+.action-btns {
+  display: flex;
+  gap: 8px;
+}
+button {
+  border: none;
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: 0.2s;
+}
+.btn-view { background: var(--primary-soft); color: var(--primary); }
+.btn-view:hover { background: var(--primary-light); color: #fff; }
+.btn-edit { background: #E8EDFC; color: var(--primary); }
+.btn-edit:hover { background: var(--primary-light); color: #fff; }
+.btn-delete { background: #FFE8E8; color: #C0392B; }
+.btn-delete:hover { background: #C0392B; color: #fff; }
+
+/* ADD BUTTON */
+.add-btn {
+  display: inline-block;
+  background: var(--primary);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 16px;
+  text-decoration: none;
+  transition: .3s;
+}
+.add-btn:hover { background: var(--primary-light); }
+
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  table { font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <h2>SIPMAS Admin</h2>
+  <a href="dashboard-admin.html"><i class="ri-dashboard-line"></i>Dashboard</a>
+  <a href="manajemen_pengaduan.html"><i class="ri-file-list-3-line"></i>Manajemen Pengaduan</a>
+  <a href="admin.html" class="active"><i class="ri-user-settings-line"></i>Manajemen User</a>
+  <a href="login.html"><i class="ri-logout-box-line"></i>Logout</a>
+</div>
+
+<div class="main-content">
+  <header>
+    <h1>Manajemen User</h1>
+    <div class="user-info"><i class="ri-user-3-line"></i> Admin Utama</div>
+  </header>
+
+  <div class="table-container">
+    <h3>Daftar Pengguna Terdaftar</h3>
+    <a href="#" class="add-btn"><i class="ri-user-add-line"></i> Tambah User</a>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nama</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>#U001</td>
+          <td>Admin Utama</td>
+          <td>admin@sipmas.go.id</td>
+          <td><span class="role admin">Admin</span></td>
+          <td>Aktif</td>
+          <td class="action-btns">
+            <button class="btn-view">Lihat</button>
+            <button class="btn-edit">Edit</button>
+            <button class="btn-delete">Hapus</button>
+          </td>
+        </tr>
+        <tr>
+          <td>#U002</td>
+          <td>Rizky Pratama</td>
+          <td>rizky.petugas@sipmas.go.id</td>
+          <td><span class="role petugas">Petugas</span></td>
+          <td>Aktif</td>
+          <td class="action-btns">
+            <button class="btn-view">Lihat</button>
+            <button class="btn-edit">Edit</button>
+            <button class="btn-delete">Hapus</button>
+          </td>
+        </tr>
+        <tr>
+          <td>#U017</td>
+          <td>Siti Nurhaliza</td>
+          <td>siti.nurhaliza@mail.com</td>
+          <td><span class="role masyarakat">Masyarakat</span></td>
+          <td>Aktif</td>
+          <td class="action-btns">
+            <button class="btn-view">Lihat</button>
+            <button class="btn-edit">Edit</button>
+            <button class="btn-delete">Hapus</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</body>
+</html>

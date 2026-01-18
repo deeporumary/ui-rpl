@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Petugas | SIPMAS</title>
+
+<link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* * CATATAN: Semua karakter spasi ' ' (non-breaking space) 
+ * telah diganti dengan spasi normal ' ' untuk mencegah error parsing CSS.
+ */
+:root {
+  --primary: #364C84;
+  --primary-light: #4C63A8;
+  --primary-soft: #EEF1FB;
+  --bg: #F6F8FC;
+  --text: #2E3A59;
+  --white: #fff;
+  --grey: #555;
+  --success: #28a745;
+  --warning: #ffc107;
+  --shadow: 0 4px 16px rgba(54, 76, 132, 0.08);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif; /* Menggunakan font Poppins */
+}
+
+body {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+/* === Sidebar === */
+.sidebar {
+  width: 250px;
+  /* Latar belakang gradient untuk tampilan lebih modern */
+  background: linear-gradient(180deg, var(--primary) 0%, #2a3b6a 100%);
+  color: var(--white);
+  padding: 28px 22px;
+  display: flex;
+  flex-direction: column;
+  transition: width 0.3s ease; /* Transisi untuk responsive (jika diperlukan) */
+}
+.sidebar h2 {
+  font-size: 22px;
+  margin-bottom: 40px;
+  font-weight: 600;
+  color: var(--white);
+  text-align: center;
+  letter-spacing: .5px;
+}
+.sidebar a {
+  display: flex;
+  align-items: center;
+  gap: 12px; /* Sedikit lebih besar */
+  padding: 14px; /* Sedikit lebih besar */
+  margin-bottom: 10px;
+  text-decoration: none;
+  color: #ffffffcc;
+  border-radius: 10px;
+  font-weight: 500;
+  transition: all 0.3s ease; /* Transisi untuk semua properti */
+  position: relative;
+}
+.sidebar a:hover,
+.sidebar a.active {
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--white);
+  /* [PERUBAHAN] Baris box-shadow ("bling") di bawah ini dihapus */
+  /* box-shadow: 0 0 15px rgba(255, 255, 255, 0.1); */
+  transform: translateX(5px); /* Sedikit bergeser saat hover */
+}
+.sidebar a i {
+  font-size: 20px; /* Sedikit lebih besar */
+}
+
+/* Style untuk link logout sidebar */
+.sidebar a.logout-link {
+  margin-top: auto;
+}
+
+/* === Main Content === */
+.main-content {
+  flex: 1;
+  padding: 30px 40px;
+  overflow-y: auto; /* Memastikan bisa scroll jika konten penuh */
+}
+
+/* === Header === */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+  /* Animasi fade-in saat load */
+  animation: fadeInDown 0.5s ease-out;
+}
+header h1 {
+  font-size: 26px;
+  color: var(--primary);
+  font-weight: 600;
+}
+.logout-btn {
+  background: var(--primary-soft);
+  padding: 8px 16px;
+  border-radius: 8px; /* Lebih bulat */
+  border: 1px solid var(--primary-light);
+  color: var(--primary);
+  cursor: pointer;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.3s ease;
+}
+.logout-btn:hover {
+  background: var(--primary-light);
+  color: var(--white);
+  box-shadow: 0 4px 10px rgba(54, 76, 132, 0.2);
+  transform: translateY(-2px);
+}
+.logout-btn i {
+  transition: transform 0.3s ease;
+}
+.logout-btn:hover i {
+  transform: rotate(180deg); /* Animasi ikon logout */
+}
+
+/* === Cards === */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); /* Lebih responsif */
+  gap: 24px;
+  margin-bottom: 32px;
+}
+.card {
+  background: var(--white);
+  border-radius: 14px;
+  padding: 24px; /* Disesuaikan */
+  box-shadow: var(--shadow);
+  border: 1px solid #e2e7f7;
+  transition: all 0.3s ease;
+  display: flex; /* Menggunakan flexbox */
+  align-items: center;
+  gap: 16px;
+  /* Animasi slide-in */
+  animation: fadeInUp 0.5s ease-out;
+  animation-fill-mode: both;
+}
+/* Menambahkan delay animasi untuk setiap card */
+.card:nth-child(2) { animation-delay: 0.1s; }
+.card:nth-child(3) { animation-delay: 0.2s; }
+
+.card:hover {
+  transform: translateY(-5px); /* Efek 'lift' lebih terlihat */
+  box-shadow: 0 8px 20px rgba(54, 76, 132, 0.15);
+}
+/* Ikon di dalam card */
+.card-icon {
+  font-size: 36px;
+  padding: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* Warna ikon berbeda-beda */
+.card:nth-child(1) .card-icon {
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+.card:nth-child(2) .card-icon {
+  color: var(--warning);
+  background: #fff8e1;
+}
+.card:nth-child(3) .card-icon {
+  color: var(--success);
+  background: #eaf6ec;
+}
+
+.card-content h2 {
+  color: var(--primary);
+  font-size: 32px;
+  margin-bottom: 0; /* Dihapus margin bawah */
+  line-height: 1;
+}
+.card-content p {
+  color: var(--grey);
+  font-size: 14px;
+}
+
+/* === Split Layout (Map + Notifications) === */
+.featured-layout {
+  display: flex;
+  gap: 30px;
+  align-items: flex-start;
+  margin-bottom: 32px;
+  /* Animasi */
+  animation: fadeInUp 0.5s ease-out 0.3s;
+  animation-fill-mode: both;
+}
+
+/* Map */
+#map {
+  flex: 2;
+  height: 380px; /* Sedikit lebih tinggi */
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--primary-soft);
+  z-index: 0; /* Memastikan peta di render di bawah popup */
+}
+
+/* Notifications */
+.notifications {
+  flex: 1;
+  background: var(--white);
+  padding: 24px;
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  height: 380px; /* Menyamakan tinggi dengan peta */
+  display: flex;
+  flex-direction: column;
+}
+.notifications h3 {
+  color: var(--primary);
+  font-size: 18px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 10px;
+}
+.notifications ul {
+  list-style: none;
+  overflow-y: auto; /* Bisa scroll jika notif banyak */
+  padding-right: 10px; /* Jarak untuk scrollbar */
+}
+.notifications li {
+  background: var(--primary-soft);
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--text);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-left: 4px solid var(--primary-light);
+  /* Animasi fade-in untuk list */
+  animation: fadeIn 0.4s ease;
+}
+.notifications li i {
+  font-size: 18px;
+}
+/* Warna ikon notifikasi */
+.notif-success i { color: var(--success); }
+.notif-warning i { color: var(--warning); }
+.notif-info i { color: var(--primary); }
+
+
+/* === Animasi Keyframes === */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+
+/* === Responsif === */
+@media (max-width: 1024px) {
+  .featured-layout {
+    flex-direction: column;
+  }
+  #map, .notifications {
+    width: 100%;
+    flex: none;
+  }
+  .notifications {
+    height: auto; /* Tinggi otomatis di mobile */
+    max-height: 300px;
+  }
+}
+@media (max-width: 768px) {
+  .sidebar {
+    /* Di layar kecil, sidebar bisa disembunyikan (butuh JS tambahan) */
+    /* Untuk saat ini, kita kecilkan saja paddingnya */
+    width: 220px;
+    padding: 20px 15px;
+  }
+  .main-content {
+    padding: 20px;
+  }
+  header h1 {
+    font-size: 22px;
+  }
+  .cards {
+    grid-template-columns: 1fr; /* 1 kolom di mobile */
+  }
+  .card {
+    flex-direction: row; /* Tetap row agar ikon tidak di atas */
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+  <h2>SIPMAS - Petugas</h2>
+  <a href="dashboard-petugas.html" class="active"><i class="ri-home-4-line"></i>Home</a>
+  <a href="manajemen_pengaduan.html"><i class="ri-inbox-archive-line"></i>Manajemen Pengaduan</a>
+  <a href="akun-petugas.html"><i class="ri-user-line"></i>Akun</a>
+  
+  <a href="login.html" class="logout-link"><i class="ri-logout-box-line"></i>Logout</a>
+</div>
+
+
+<div class="main-content">
+
+  <header>
+    <h1>Dashboard Petugas</h1>
+    
+    <button class="logout-btn" id="logoutBtn"><i class="ri-logout-circle-line"></i>Logout</button>
+  </header>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon">
+        <i class="ri-file-list-3-line"></i>
+      </div>
+      <div class="card-content">
+        <h2 data-target="120">0</h2>
+        <p>Total Pengaduan</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon">
+        <i class="ri-loader-4-line"></i>
+      </div>
+      <div class="card-content">
+        <h2 data-target="35">0</h2>
+        <p>Sedang Diproses</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon">
+        <i class="ri-check-double-line"></i>
+      </div>
+      <div class="card-content">
+        <h2 data-target="85">0</h2>
+        <p>Selesai</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="featured-layout">
+    <div id="map"></div>
+    <div class="notifications">
+      <h3>Notifikasi Terbaru</h3>
+      <ul id="notifList"></ul>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+// Menjalankan script setelah DOM selesai dimuat
+document.addEventListener("DOMContentLoaded", function() {
+
+  // === Inisialisasi Peta (Kode Asli) ===
+  var map = L.map('map').setView([-6.2, 106.8], 11);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19
+  }).addTo(map);
+
+  var reports = [
+    {lat:-6.174, lng:106.827, text:"Sampah menumpuk"},
+    {lat:-6.20, lng:106.845, text:"Jalan rusak"},
+    {lat:-6.21, lng:106.80,  text:"Banjir lingkungan"}
+  ];
+  reports.forEach(r=>{
+    L.marker([r.lat, r.lng]).addTo(map).bindPopup(r.text);
+  });
+
+  // === Notifikasi (Interaktif) ===
+  let notif = [
+    "Aduan #102 selesai ✅",
+    "Aduan #117 sedang diproses 🔄",
+    "Aduan #122 diterima 📨"
+  ];
+  const notifList = document.getElementById("notifList");
+
+  notif.forEach(n => {
+    let li = document.createElement("li");
+    let iconClass = "ri-information-line"; // Default icon
+    let liClass = "notif-info"; // Default class
+
+    // Menentukan ikon berdasarkan konten notifikasi
+    if (n.includes("selesai")) {
+      iconClass = "ri-checkbox-circle-line";
+      liClass = "notif-success";
+    } else if (n.includes("diproses")) {
+      iconClass = "ri-refresh-line"; // Ikon 'refresh' untuk 'proses'
+      liClass = "notif-warning";
+    } else if (n.includes("diterima")) {
+      iconClass = "ri-mail-download-line";
+      liClass = "notif-info";
+    }
+    
+    // Menghapus emoji teks (✅, 🔄, 📨) jika ada, ganti dengan ikon
+    n = n.replace(/✅|🔄|📨/g, '').trim();
+
+    li.className = liClass; // Menambahkan kelas untuk styling
+    li.innerHTML = `<i class="${iconClass}"></i> ${n}`; // Menambahkan ikon dan teks
+    notifList.appendChild(li);
+  });
+
+  // === Logout (Kode Asli) ===
+  document.getElementById("logoutBtn").onclick = function() {
+    if(confirm("Yakin ingin keluar?")) location.href = "login.html";
+  };
+
+  // === Animasi Counter (Interaktif) ===
+  const counters = document.querySelectorAll('.card-content h2[data-target]');
+  
+  const animateCounter = (counter) => {
+    const target = +counter.getAttribute('data-target');
+    const duration = 1500; // Durasi animasi dalam ms
+    const stepTime = Math.abs(Math.floor(duration / target));
+    let current = 0;
+    
+    const updateCount = () => {
+      const increment = Math.ceil(target / (duration / 20)); // Kalkulasi increment
+      current += increment;
+
+      if (current > target) {
+        counter.innerText = target; // Set ke target jika melebihi
+        return;
+      }
+      
+      counter.innerText = current;
+      requestAnimationFrame(updateCount); // Melanjutkan animasi
+    };
+    
+    updateCount();
+  };
+
+  // Menggunakan Intersection Observer untuk memulai animasi saat card terlihat
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        animateCounter(entry.target);
+        observer.unobserve(entry.target); // Hanya animasi sekali
+      }
+    });
+  }, {
+    threshold: 0.5 // Mulai saat 50% elemen terlihat
+  });
+
+  counters.forEach(counter => {
+    observer.observe(counter);
+  });
+
+});
+</script>
+
+</body>
+</html>

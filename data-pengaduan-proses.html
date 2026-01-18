@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Proses | SIPMAS Admin</title>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* CSS Global (Konsisten) */
+:root { --primary: #364C84; --bg: #F6F8FC; --white: #fff; --text: #2E3A59; --danger: #dc3545; --warning: #ffc107; --grey: #555; }
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+body { display: flex; min-height: 100vh; background: var(--bg); }
+
+/* Sidebar */
+.sidebar { width: 250px; background: linear-gradient(180deg, var(--primary) 0%, #2a3b6a 100%); color: #fff; padding: 28px 22px; display: flex; flex-direction: column; position: fixed; height: 100%; }
+.sidebar h2 { font-size: 22px; margin-bottom: 40px; font-weight: 600; text-align: center; }
+.sidebar a { display: flex; align-items: center; gap: 10px; padding: 12px 14px; margin-bottom: 10px; text-decoration: none; color: #ffffffcc; border-radius: 10px; font-weight: 500; }
+.sidebar a:hover, .sidebar a.active { background: rgba(255,255,255,0.18); color: #fff; }
+
+/* Content */
+.main-content { flex: 1; padding: 30px 40px; margin-left: 250px; }
+.btn-back { display: inline-flex; align-items: center; gap: 5px; color: var(--text); text-decoration: none; font-weight: 500; margin-bottom: 15px; }
+
+/* Tabel Utama Box */
+.table-box { background: var(--white); border-radius: 14px; padding: 25px; border: 1px solid #e2e7f7; box-shadow: 0 4px 16px rgba(54, 76, 132, 0.08); }
+table { width: 100%; border-collapse: collapse; }
+th { background: #fff8e1; color: #b38600; padding: 14px; text-align: left; font-weight: 600; } 
+td { padding: 14px; border-bottom: 1px solid #eee; color: var(--text); vertical-align: middle; }
+
+/* Tombol Aksi */
+.btn-action { padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; border: none; margin-right: 5px; transition: .2s; }
+.btn-view { background: #EEF1FB; color: var(--primary); }
+.btn-view:hover { background: var(--primary); color: #fff; }
+
+/* === MODAL STYLES (POP-UP) === */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.5); display: none; /* Hidden default */
+  align-items: center; justify-content: center; z-index: 1000;
+  animation: fadeIn 0.3s ease;
+}
+
+/* Modal Content Lebar untuk Tabel Detail */
+.modal-content {
+  background: var(--white); padding: 30px; border-radius: 14px;
+  width: 90%; max-width: 800px; /* Lebar ditambah agar muat tabel */
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  transform: translateY(20px); animation: slideUp 0.3s forwards;
+  position: relative;
+  max-height: 90vh; /* Agar tidak melebihi tinggi layar */
+  display: flex; flex-direction: column;
+}
+
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 15px; }
+.modal-header h3 { font-size: 20px; color: var(--primary); font-weight: 600; }
+.close-modal { background: none; border: none; font-size: 24px; color: var(--grey); cursor: pointer; }
+
+.modal-body { overflow-y: auto; flex: 1; padding-bottom: 15px; }
+
+/* Tabel Detail di Dalam Modal */
+.detail-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.detail-table th { background: var(--primary-soft); color: var(--primary); font-weight: 600; padding: 10px; border-bottom: 2px solid #dae1f5; }
+.detail-table td { padding: 10px; border-bottom: 1px solid #eee; color: var(--text); }
+.status-badge { 
+    display: inline-block; padding: 4px 10px; border-radius: 20px; 
+    font-size: 11px; font-weight: 600; background: #fff8e1; color: #b38600;
+}
+
+/* Style ID Laporan */
+.id-text { font-weight: 700; color: var(--primary); }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <h2>SIPMAS Admin</h2>
+  <a href="dashboard-admin.html"><i class="ri-dashboard-line"></i>Dashboard</a>
+  <a href="manajemen-kategori.html" class="active"><i class="ri-database-2-line"></i>Manajemen Kategori</a>
+</div>
+
+<div class="main-content">
+  <a href="manajemen-kategori.html" class="btn-back"><i class="ri-arrow-left-line"></i> Kembali</a>
+  
+  <header style="margin-bottom: 25px;">
+    <h1 style="font-size: 24px; color: var(--primary); font-weight: 600;">Daftar Pengaduan Diproses</h1>
+    <p style="color: #666; font-size: 14px;">Rekapitulasi pengaduan yang sedang dalam pengerjaan.</p>
+  </header>
+
+  <div class="table-box">
+    <table>
+      <thead>
+        <tr>
+          <th>Nama Keterangan</th>
+          <th>Jumlah</th>
+          <th width="150">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Publik</td>
+          <td style="font-weight: bold; font-size: 16px;">24</td>
+          <td>
+            <button class="btn-action btn-view" data-type="publik">
+                <i class="ri-eye-line"></i> Lihat
+            </button>
+          </td>
+        </tr>
+        <tr>
+          <td>Internal</td>
+          <td style="font-weight: bold; font-size: 16px;">18</td>
+          <td>
+            <button class="btn-action btn-view" data-type="internal">
+                <i class="ri-eye-line"></i> Lihat
+            </button>
+          </td>
+        </tr>
+        <tr>
+          <td>Prioritas Tinggi</td>
+          <td style="font-weight: bold; font-size: 16px;">5</td>
+          <td>
+            <button class="btn-action btn-view" data-type="prioritas">
+                <i class="ri-eye-line"></i> Lihat
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div id="detailListModal" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle"><i class="ri-file-list-3-line"></i> Daftar Pengaduan</h3>
+            <button class="close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <table class="detail-table">
+                <thead>
+                    <tr>
+                        <th>ID Laporan</th>
+                        <th>Pelapor</th>
+                        <th>Masalah</th>
+                        <th>Tanggal</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="detailTableBody">
+                    </tbody>
+            </table>
+        </div>
+        </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    
+    const viewBtns = document.querySelectorAll('.btn-view');
+    const modal = document.getElementById('detailListModal');
+    const closeBtns = document.querySelectorAll('.close-modal');
+    const modalTitle = document.getElementById('modalTitle');
+    const detailTableBody = document.getElementById('detailTableBody');
+
+    // Data Dummy (Format ID Diperbarui: #2025-XXX)
+    const dummyData = {
+        'publik': [
+            {id: '#2025-101', name: 'Ahmad R.', issue: 'Jalan berlubang di Jl. Sudirman', date: '01 Nov 2025'},
+            {id: '#2025-102', name: 'Siti M.', issue: 'Sampah menumpuk di pasar', date: '02 Nov 2025'},
+            {id: '#2025-103', name: 'Budi S.', issue: 'Lampu jalan mati', date: '03 Nov 2025'},
+            {id: '#2025-104', name: 'Warga RT.05', issue: 'Saluran air mampet', date: '04 Nov 2025'},
+            {id: '#2025-105', name: 'Anonim', issue: 'Parkir liar mengganggu', date: '05 Nov 2025'},
+            {id: '#2025-106', name: 'Rina', issue: 'Taman kota kotor', date: '05 Nov 2025'},
+            {id: '#2025-107', name: 'Dedi', issue: 'Pohon tumbang', date: '06 Nov 2025'},
+            {id: '#2025-108', name: 'Kurniawan', issue: 'Jembatan goyang', date: '06 Nov 2025'}
+        ],
+        'internal': [
+            {id: '#2025-201', name: 'Petugas Kebersihan', issue: 'Truk sampah mogok', date: '01 Nov 2025'},
+            {id: '#2025-202', name: 'Staf Admin', issue: 'Sistem error saat input', date: '02 Nov 2025'},
+            {id: '#2025-203', name: 'Security', issue: 'Pintu gerbang kantor rusak', date: '03 Nov 2025'},
+            {id: '#2025-204', name: 'Teknisi IT', issue: 'Server down sementara', date: '04 Nov 2025'}
+        ],
+        'prioritas': [
+            {id: '#2025-901', name: 'Dinas PU', issue: 'Jembatan Utama Ambruk', date: '01 Nov 2025'},
+            {id: '#2025-902', name: 'Ketua RW 01', issue: 'Banjir Bandang', date: '01 Nov 2025'},
+            {id: '#2025-903', name: 'Damkar', issue: 'Kebakaran Pasar Lama', date: '02 Nov 2025'},
+            {id: '#2025-904', name: 'PLN Pusat', issue: 'Tiang Listrik Roboh ke Jalan', date: '03 Nov 2025'},
+            {id: '#2025-905', name: 'RSUD', issue: 'Limbah Medis Ilegal', date: '03 Nov 2025'}
+        ]
+    };
+
+    // Fungsi Buka Modal
+    viewBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const type = this.getAttribute('data-type'); // Ambil tipe data
+            const data = dummyData[type] || [];
+            
+            // Set Judul Modal
+            let titleText = "";
+            if(type === 'publik') titleText = "Daftar Pengaduan: Publik";
+            else if(type === 'internal') titleText = "Daftar Pengaduan: Internal";
+            else if(type === 'prioritas') titleText = "Daftar Pengaduan: Prioritas Tinggi";
+
+            modalTitle.innerHTML = `<i class="ri-file-list-3-line"></i> ${titleText}`;
+            
+            // Bersihkan isi tabel lama
+            detailTableBody.innerHTML = '';
+
+            // Masukkan data baru ke tabel
+            if (data.length > 0) {
+                data.forEach(item => {
+                    const row = `
+                        <tr>
+                            <td class="id-text">${item.id}</td>
+                            <td>${item.name}</td>
+                            <td>${item.issue}</td>
+                            <td>${item.date}</td>
+                            <td><span class="status-badge">Proses</span></td>
+                        </tr>
+                    `;
+                    detailTableBody.innerHTML += row;
+                });
+            } else {
+                detailTableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:20px;">Tidak ada data detail.</td></tr>';
+            }
+
+            modal.style.display = 'flex';
+        });
+    });
+
+    // Fungsi Tutup Modal
+    const closeModal = () => { modal.style.display = 'none'; };
+    closeBtns.forEach(btn => btn.addEventListener('click', closeModal));
+    window.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+});
+</script>
+
+</body>
+</html>

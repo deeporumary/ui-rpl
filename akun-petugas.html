@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Akun Petugas | SIPMAS</title>
+
+<link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* * CATATAN: Semua karakter spasi ' ' (non-breaking space) 
+ * telah diganti dengan spasi normal ' ' untuk mencegah error parsing CSS.
+ */
+:root {
+  --primary: #364C84;
+  --primary-light: #4C63A8;
+  --primary-soft: #EEF1FB;
+  --bg: #F6F8FC;
+  --text: #2E3A59;
+  --white: #fff;
+  --grey: #555;
+  --light-grey: #aaa;
+  --success: #28a745;
+  --shadow: 0 4px 16px rgba(54, 76, 132, 0.08);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+/* === Sidebar (Konsisten) === */
+.sidebar {
+  width: 250px;
+  background: linear-gradient(180deg, var(--primary) 0%, #2a3b6a 100%);
+  color: var(--white);
+  padding: 28px 22px;
+  display: flex;
+  flex-direction: column;
+}
+.sidebar h2 {
+  font-size: 22px;
+  margin-bottom: 40px;
+  font-weight: 600;
+  text-align: center;
+}
+.sidebar a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+  text-decoration: none;
+  color: #ffffffcc;
+  border-radius: 10px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+.sidebar a:hover,
+.sidebar a.active {
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--white);
+  transform: translateX(5px);
+}
+.sidebar a i { font-size: 20px; }
+.sidebar a.logout-link { margin-top: auto; }
+
+/* === Main Content === */
+.main-content {
+  flex: 1;
+  padding: 30px 40px;
+  overflow-y: auto;
+}
+
+/* === Header (Konsisten) === */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+  animation: fadeInDown 0.5s ease-out;
+}
+header h1 {
+  font-size: 26px;
+  color: var(--primary);
+  font-weight: 600;
+}
+.logout-btn {
+  background: var(--primary-soft);
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--primary-light);
+  color: var(--primary);
+  cursor: pointer;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.3s ease;
+}
+.logout-btn:hover {
+  background: var(--primary-light);
+  color: var(--white);
+  box-shadow: 0 4px 10px rgba(54, 76, 132, 0.2);
+  transform: translateY(-2px);
+}
+.logout-btn i { transition: transform 0.3s ease; }
+.logout-btn:hover i { transform: rotate(180deg); }
+
+/* === Layout Akun (Tab) === */
+.account-container {
+  background: var(--white);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  border: 1px solid #e2e7f7;
+  animation: fadeInUp 0.5s ease-out;
+  overflow: hidden; 
+}
+.tabs-nav {
+  display: flex;
+  background: var(--primary-soft);
+  border-bottom: 1px solid #e2e7f7;
+}
+.tab-link {
+  padding: 16px 24px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--grey);
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: 'Poppins', sans-serif;
+  transition: all 0.3s ease;
+  border-bottom: 3px solid transparent;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tab-link:hover { color: var(--primary); }
+.tab-link.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+  background: var(--white);
+}
+.tabs-content { padding: 24px 30px; }
+.tab-pane {
+  display: none; 
+  animation: fadeIn 0.4s ease; 
+}
+.tab-pane.active { display: block; }
+
+/* === Style Form (Inti Perubahan) === */
+.profile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 20px;
+}
+.form-group { margin-bottom: 18px; }
+.form-group label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+}
+.form-group input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  font-size: 14px;
+  font-family: 'Poppins', sans-serif;
+  transition: all 0.2s ease;
+  color: var(--text);
+}
+
+/* [PERUBAHAN] Style untuk mode read-only (display-only) */
+.form-group input.display-only {
+  background-color: transparent;
+  border-color: transparent;
+  padding-left: 0;
+  cursor: default;
+  color: var(--text);
+  box-shadow: none;
+}
+/* Style untuk input yang readonly (permanen, seperti ID Petugas) */
+.form-group input[readonly] {
+  background-color: #f0f2f5;
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+/* Style umum untuk input fokus */
+.form-group input:focus {
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 3px rgba(54, 76, 132, 0.1);
+  outline: none;
+}
+.form-group input[readonly]:focus {
+  box-shadow: none !important;
+}
+
+
+/* [BARU] Grup untuk tombol */
+.form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  grid-column: 1 / -1; 
+  justify-content: flex-start;
+}
+
+/* Tombol Submit */
+.btn-submit {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 8px;
+  background: var(--primary);
+  color: var(--white);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-submit:hover {
+  background: var(--primary-light);
+  box-shadow: 0 4px 12px rgba(54, 76, 132, 0.2);
+}
+
+/* [BARU] Tombol Batal */
+.btn-cancel {
+  padding: 10px 24px;
+  border: 1px solid var(--light-grey);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--grey);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.btn-cancel:hover {
+  background: #f9f9f9;
+  border-color: var(--grey);
+}
+
+/* === MODAL STYLES === */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000; /* Di atas segalanya */
+  display: none;
+}
+.modal-content {
+  background: var(--white);
+  padding: 30px;
+  border-radius: 14px;
+  width: 90%;
+  max-width: 600px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  animation: fadeInUp 0.4s ease-out;
+}
+.modal-content h3 {
+    color: var(--primary);
+    font-size: 20px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+}
+.modal-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+}
+
+/* === Animasi Keyframes === */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* === Responsif === */
+@media (max-width: 992px) {
+  .profile-grid { grid-template-columns: 1fr; gap: 0; }
+  .form-actions { grid-column: 1; }
+  .modal-content { max-width: 90%; }
+}
+@media (max-width: 768px) {
+  .sidebar { width: 220px; padding: 20px 15px; }
+  .main-content { padding: 20px; }
+  header h1 { font-size: 22px; }
+  .tabs-nav { overflow-x: auto; white-space: nowrap; }
+  .tab-link { padding: 14px 18px; font-size: 15px; }
+  .tabs-content { padding: 20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <h2>SIPMAS - Petugas</h2>
+  <a href="dashboard-petugas.html"><i class="ri-home-4-line"></i>Home</a>
+  <a href="manajemen_pengaduan.html"><i class="ri-inbox-archive-line"></i>Manajemen Pengaduan</a>
+  <a href="akun-petugas.html" class="active"><i class="ri-user-line"></i>Akun</a>
+  <a href="login.html" class="logout-link" id="logoutBtnSidebar"><i class="ri-logout-box-line"></i>Logout</a>
+</div>
+<div class="main-content">
+  
+  <header>
+    <h1>Akun Saya</h1>
+    <button class="logout-btn" id="logoutBtn"><i class="ri-logout-circle-line"></i>Logout</button>
+  </header>
+
+  <div class="account-container">
+    <nav class="tabs-nav">
+      <button class="tab-link active" data-target="#profil">
+        <i class="ri-user-3-line"></i>Informasi Profil
+      </button>
+      <button class="tab-link" data-target="#keamanan">
+        <i class="ri-lock-line"></i>Keamanan
+      </button>
+    </nav>
+    <div class="tabs-content">
+      <div class="tab-pane active" id="profil">
+        <div class="profile-grid">
+            
+            <div class="form-group">
+              <label for="nama-display">Nama Lengkap</label>
+              <input type="text" id="nama-display" class="display-only" value="Agus Setiawan" readonly>
+            </div>
+            <div class="form-group">
+              <label for="id-petugas-display">ID Petugas</label>
+              <input type="text" id="id-petugas-display" value="P-2025001" readonly>
+            </div>
+            <div class="form-group">
+              <label for="email-display">Email</label>
+              <input type="email" id="email-display" class="display-only" value="agus.setiawan@dinas.go.id" readonly>
+            </div>
+            <div class="form-group">
+              <label for="jabatan-display">Jabatan</label>
+              <input type="text" id="jabatan-display" value="Petugas Lapangan" readonly>
+            </div>
+            <div class="form-group">
+              <label for="telepon-display">Nomor Telepon</label>
+              <input type="text" id="telepon-display" class="display-only" value="081234567890" readonly>
+            </div>
+        </div>
+          
+        <div class="form-actions">
+          <button type="button" class="btn-submit" id="openEditModalBtn">
+            <i class="ri-pencil-line"></i>Edit Profil
+          </button>
+        </div>
+      </div>
+      <div class="tab-pane" id="keamanan">
+        <form id="passwordForm">
+          <div class="form-group">
+            <label for="old-pass">Password Lama</label>
+            <input type="password" id="old-pass" required>
+          </div>
+          <div class="form-group">
+            <label for="new-pass">Password Baru</label>
+            <input type="password" id="new-pass" required>
+          </div>
+          <div class="form-group">
+            <label for="confirm-pass">Konfirmasi Password Baru</label>
+            <input type="password" id="confirm-pass" required>
+          </div>
+          <button type="submit" class="btn-submit">
+            <i class="ri-key-2-line"></i>Ubah Password
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="editProfileModal" class="modal-overlay">
+    <div class="modal-content">
+        <h3><i class="ri-pencil-line"></i> Edit Informasi Profil</h3>
+        <form id="modalProfileForm">
+            <div class="profile-grid">
+                <div class="form-group">
+                  <label for="modal-nama">Nama Lengkap</label>
+                  <input type="text" id="modal-nama" required>
+                </div>
+                <div class="form-group">
+                  <label for="modal-id-petugas">ID Petugas</label>
+                  <input type="text" id="modal-id-petugas" readonly>
+                </div>
+                <div class="form-group">
+                  <label for="modal-email">Email</label>
+                  <input type="email" id="modal-email" required>
+                </div>
+                <div class="form-group">
+                  <label for="modal-jabatan">Jabatan</label>
+                  <input type="text" id="modal-jabatan" readonly>
+                </div>
+                <div class="form-group">
+                  <label for="modal-telepon">Nomor Telepon</label>
+                  <input type="text" id="modal-telepon" required>
+                </div>
+            </div>
+            
+            <div class="modal-form-actions">
+                <button type="button" class="btn-cancel" id="closeModalBtn">Batal</button>
+                <button type="submit" class="btn-submit" id="saveProfileBtn">
+                    <i class="ri-check-line"></i> Simpan Perubahan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  
+  // === Elemen Utama ===
+  const logoutBtns = document.querySelectorAll("#logoutBtn, #logoutBtnSidebar");
+  const tabLinks = document.querySelectorAll(".tab-link");
+  const tabPanes = document.querySelectorAll(".tab-pane");
+  
+  // === Elemen Modal dan Form Display ===
+  const modal = document.getElementById("editProfileModal");
+  const openModalBtn = document.getElementById("openEditModalBtn");
+  const closeModalBtn = document.getElementById("closeModalBtn");
+  const modalProfileForm = document.getElementById("modalProfileForm");
+
+  // Display Fields
+  const displayFields = {
+      nama: document.getElementById("nama-display"),
+      idPetugas: document.getElementById("id-petugas-display"),
+      email: document.getElementById("email-display"),
+      jabatan: document.getElementById("jabatan-display"),
+      telepon: document.getElementById("telepon-display")
+  };
+  
+  // Modal Fields
+  const modalFields = {
+      nama: document.getElementById("modal-nama"),
+      idPetugas: document.getElementById("modal-id-petugas"),
+      email: document.getElementById("modal-email"),
+      jabatan: document.getElementById("modal-jabatan"),
+      telepon: document.getElementById("modal-telepon")
+  };
+
+  // === Fungsi Logout ===
+  const logout = () => {
+    if(confirm("Yakin ingin keluar?")) {
+      location.href = "login.html";
+    }
+  };
+  logoutBtns.forEach(btn => btn.onclick = logout);
+
+
+  // === Logika Tab ===
+  tabLinks.forEach(link => {
+    link.addEventListener("click", () => {
+      const targetId = link.getAttribute("data-target");
+      tabLinks.forEach(item => item.classList.remove("active"));
+      tabPanes.forEach(pane => pane.classList.remove("active"));
+      link.classList.add("active");
+      document.querySelector(targetId).classList.add("active");
+    });
+  });
+
+  // === FUNGSI MODAL ===
+  
+  // 1. Membuka Modal dan Mengisi Data
+  openModalBtn.addEventListener("click", function() {
+    // Isi field modal dengan nilai saat ini dari field display
+    modalFields.nama.value = displayFields.nama.value;
+    modalFields.idPetugas.value = displayFields.idPetugas.value;
+    modalFields.email.value = displayFields.email.value;
+    modalFields.jabatan.value = displayFields.jabatan.value;
+    modalFields.telepon.value = displayFields.telepon.value;
+
+    modal.style.display = 'flex'; // Tampilkan modal
+    modalFields.nama.focus(); // Fokus ke input pertama
+  });
+  
+  // 2. Menutup Modal (Batal)
+  closeModalBtn.addEventListener("click", function() {
+    modal.style.display = 'none';
+  });
+  modal.addEventListener('click', function(e) {
+      if (e.target === modal) {
+          modal.style.display = 'none';
+      }
+  });
+
+
+  // 3. Menyimpan Perubahan (Submit Modal Form)
+  modalProfileForm.addEventListener("submit", function(e) {
+    e.preventDefault();
+    
+    // --- Simulasi Validasi ---
+    const newName = modalFields.nama.value.trim();
+    const newEmail = modalFields.email.value.trim();
+    const newPhone = modalFields.telepon.value.trim();
+
+    if (newName === "" || newEmail === "" || newPhone === "") {
+        alert("Semua field wajib diisi.");
+        return;
+    }
+
+    // --- Simulasi Proses Update ---
+    
+    // Update nilai di field display utama
+    displayFields.nama.value = newName;
+    displayFields.email.value = newEmail;
+    displayFields.telepon.value = newPhone;
+    
+    alert("Profil berhasil diperbarui menjadi: " + newName);
+    
+    // Tutup modal
+    modal.style.display = 'none'; 
+  });
+
+
+  // === Form Password (Tidak berubah) ===
+  document.getElementById("passwordForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const newPass = document.getElementById("new-pass").value;
+    const confirmPass = document.getElementById("confirm-pass").value;
+    
+    if (newPass.length < 8) {
+       alert("Error: Password baru harus minimal 8 karakter!");
+       return;
+    }
+    if (newPass !== confirmPass) {
+      alert("Error: Konfirmasi password baru tidak cocok!");
+      return;
+    }
+    
+    alert("Password berhasil diubah!");
+    document.getElementById("old-pass").value = "";
+    document.getElementById("new-pass").value = "";
+    document.getElementById("confirm-pass").value = "";
+  });
+
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manajemen Data | SIPMAS Admin</title>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* Style Dasar */
+:root {
+  --primary: #364C84; --primary-light: #4C63A8; --primary-soft: #EEF1FB;
+  --bg: #F6F8FC; --white: #fff; --text: #2E3A59; --shadow: 0 4px 16px rgba(54, 76, 132, 0.08);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+/* Body dibuat tidak scroll jika konten pas satu layar */
+body { display: flex; height: 100vh; background: var(--bg); overflow: hidden; }
+
+/* Sidebar */
+.sidebar {
+  width: 250px; background: linear-gradient(180deg, var(--primary) 0%, #2a3b6a 100%);
+  color: #fff; padding: 28px 22px; display: flex; flex-direction: column;
+  flex-shrink: 0; /* Agar sidebar tidak mengecil */
+}
+.sidebar h2 { font-size: 22px; margin-bottom: 40px; text-align: center; font-weight: 600; }
+.sidebar a {
+  color: #ffffffcc; text-decoration: none; padding: 12px 14px; border-radius: 10px;
+  margin-bottom: 8px; display: flex; align-items: center; gap: 10px;
+  font-weight: 500; transition: .25s;
+}
+.sidebar a.active, .sidebar a:hover { background: rgba(255,255,255,0.18); color: #fff; }
+
+/* Main Content - MODIFIKASI FULL SCREEN */
+.main-content { 
+  flex: 1; 
+  padding: 30px 40px; 
+  display: flex;           /* Tambahan */
+  flex-direction: column;  /* Tambahan */
+  height: 100vh;           /* Tambahan: Paksa tinggi 100% viewport */
+}
+
+header { margin-bottom: 20px; flex-shrink: 0; }
+header h1 { font-size: 26px; color: var(--primary); font-weight: 600; }
+
+/* === MENU GRID MODIFIKASI === */
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* Pastikan 3 kolom rata */
+  gap: 25px;
+  flex: 1; /* KUNCI: Mengambil sisa ruang ke bawah */
+  height: 100%; 
+  margin-bottom: 10px;
+}
+
+.menu-card {
+  background: var(--white);
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: var(--shadow);
+  text-decoration: none;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  border: 1px solid #e2e7f7;
+  height: 100%; /* KUNCI: Mengisi tinggi grid cell */
+}
+
+.menu-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(54, 76, 132, 0.15);
+  border-color: var(--primary-light);
+}
+
+/* Memperbesar Icon karena kartu lebih besar */
+.menu-card i {
+  font-size: 64px; /* Diperbesar dari 42px */
+  margin-bottom: 20px;
+  color: var(--primary);
+  background: var(--primary-soft);
+  padding: 25px;   /* Padding diperbesar */
+  border-radius: 50%;
+  transition: all 0.3s;
+}
+
+.menu-card:hover i {
+  background: var(--primary);
+  color: var(--white);
+}
+
+.menu-card h3 {
+  font-size: 22px; /* Font diperbesar sedikit */
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Warna spesifik ikon */
+.menu-selesai i { color: #28a745; background: #eaf6ec; }
+.menu-selesai:hover i { background: #28a745; color: #fff; }
+
+.menu-proses i { color: #ffc107; background: #fff8e1; }
+.menu-proses:hover i { background: #ffc107; color: #fff; }
+
+.menu-tolak i { color: #dc3545; background: #fde8e8; }
+.menu-tolak:hover i { background: #dc3545; color: #fff; }
+
+/* Responsif untuk layar kecil */
+@media (max-width: 768px) {
+  .menu-grid {
+    grid-template-columns: 1fr; /* Jadi 1 kolom jika di HP */
+  }
+  .sidebar { display: none; /* Atau disesuaikan layout mobile */ }
+}
+
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <h2>SIPMAS Admin</h2>
+  <a href="dashboard-admin.html"><i class="ri-dashboard-line"></i>Dashboard</a>
+  <a href="manajemen-kategori.html" class="active"><i class="ri-database-2-line"></i>Manajemen Kategori</a>
+  <a href="manajemen-user.html"><i class="ri-settings-4-line"></i>Manajemen User</a>
+  <a href="login.html" style="margin-top:auto;"><i class="ri-logout-box-line"></i>Logout</a>
+</div>
+
+<div class="main-content">
+  <header>
+    <h1>Manajemen Kategori</h1>
+    <p style="color: #666;">Pilih kategori data yang ingin dikelola</p>
+  </header>
+
+  <div class="menu-grid">
+    <a href="data-pengaduan-selesai.html" class="menu-card menu-selesai">
+      <i class="ri-checkbox-circle-line"></i>
+      <h3>Pengaduan Selesai</h3>
+    </a>
+
+    <a href="data-pengaduan-proses.html" class="menu-card menu-proses">
+      <i class="ri-loader-4-line"></i>
+      <h3>Pengaduan Proses</h3>
+    </a>
+
+    <a href="data-pengaduan-tolak.html" class="menu-card menu-tolak">
+      <i class="ri-close-circle-line"></i>
+      <h3>Pengaduan Ditolak</h3>
+    </a>
+  </div>
+
+</div>
+</body>
+</html>

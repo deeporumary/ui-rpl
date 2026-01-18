@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manajemen Pengaduan | SIPMAS Petugas</title>
+
+<link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* * CATATAN: Semua karakter spasi ' ' (non-breaking space) 
+ * telah diganti dengan spasi normal ' ' untuk mencegah error parsing CSS.
+ */
+:root {
+  --primary: #364C84;
+  --primary-light: #4C63A8;
+  --primary-soft: #EEF1FB;
+  --bg: #F6F8FC;
+  --text: #2E3A59;
+  --white: #fff;
+  --grey: #555;
+  --success: #28a745;
+  --success-soft: #eaf6ec;
+  --warning: #ffc107;
+  --warning-soft: #fff8e1;
+  --danger: #dc3545;
+  --danger-soft: #fde8e8;
+  --shadow: 0 4px 16px rgba(54, 76, 132, 0.08);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+/* === Sidebar (Sama seperti dashboard) === */
+.sidebar {
+  width: 250px;
+  background: linear-gradient(180deg, var(--primary) 0%, #2a3b6a 100%);
+  color: var(--white);
+  padding: 28px 22px;
+  display: flex;
+  flex-direction: column;
+  transition: width 0.3s ease;
+}
+.sidebar h2 {
+  font-size: 22px;
+  margin-bottom: 40px;
+  font-weight: 600;
+  color: var(--white);
+  text-align: center;
+  letter-spacing: .5px;
+}
+.sidebar a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+  text-decoration: none;
+  color: #ffffffcc;
+  border-radius: 10px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  position: relative;
+}
+.sidebar a:hover,
+.sidebar a.active {
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--white);
+  transform: translateX(5px);
+}
+.sidebar a i {
+  font-size: 20px;
+}
+
+.sidebar a.logout-link {
+  margin-top: auto;
+}
+
+/* === Main Content (Sama seperti dashboard) === */
+.main-content {
+  flex: 1;
+  padding: 30px 40px;
+  overflow-y: auto;
+}
+
+/* === Header (Sama seperti dashboard) === */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+  animation: fadeInDown 0.5s ease-out;
+}
+header h1 {
+  font-size: 26px;
+  color: var(--primary);
+  font-weight: 600;
+}
+.logout-btn {
+  background: var(--primary-soft);
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--primary-light);
+  color: var(--primary);
+  cursor: pointer;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.3s ease;
+}
+.logout-btn:hover {
+  background: var(--primary-light);
+  color: var(--white);
+  box-shadow: 0 4px 10px rgba(54, 76, 132, 0.2);
+  transform: translateY(-2px);
+}
+.logout-btn i {
+  transition: transform 0.3s ease;
+}
+.logout-btn:hover i {
+  transform: rotate(180deg);
+}
+
+/* ============================================
+  STYLE KHUSUS UNTUK HALAMAN INI (TABEL)
+  ============================================
+*/
+
+.table-container {
+  background: var(--white);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: var(--shadow);
+  border: 1px solid #e2e7f7;
+  animation: fadeInUp 0.5s ease-out;
+}
+
+.table-container h3 {
+  color: var(--primary);
+  margin-bottom: 20px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* [BARU] Style untuk Filter dan Search Bar */
+.table-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap; /* Agar responsif di HP */
+  gap: 16px;
+}
+
+.filter-group label {
+  font-size: 14px;
+  color: var(--grey);
+  margin-right: 8px;
+}
+
+.filter-group select,
+.search-group input {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  font-size: 14px;
+  font-family: 'Poppins', sans-serif;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.filter-group select:focus,
+.search-group input:focus {
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 3px rgba(54, 76, 132, 0.1);
+  outline: none;
+}
+
+.filter-group select {
+  cursor: pointer;
+}
+
+.search-group {
+  position: relative;
+}
+
+.search-group input {
+  padding-right: 36px; /* Spasi untuk ikon */
+}
+
+.search-group i {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--grey);
+}
+
+/* Style Tabel */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+thead {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+th, td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid #eef;
+  vertical-align: middle; /* Jaga agar konten rapi */
+}
+
+tbody tr {
+  animation: fadeInRow 0.3s ease-out forwards;
+  opacity: 0;
+}
+tbody tr:hover {
+  background: #f9fbff; /* Hover lembut */
+}
+tbody tr:nth-child(1) { animation-delay: 0.05s; }
+tbody tr:nth-child(2) { animation-delay: 0.1s; }
+tbody tr:nth-child(3) { animation-delay: 0.15s; }
+tbody tr:nth-child(4) { animation-delay: 0.2s; }
+tbody tr:nth-child(5) { animation-delay: 0.25s; }
+tbody tr:nth-child(6) { animation-delay: 0.3s; }
+tbody tr:nth-child(7) { animation-delay: 0.35s; }
+
+
+/* Style untuk Badge Status */
+.status {
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 13px;
+  white-space: nowrap; /* Mencegah status terpotong */
+}
+.status.menunggu { 
+  background: var(--primary-soft); 
+  color: var(--primary); 
+}
+.status.proses { 
+  background: var(--warning-soft); 
+  color: var(--warning); 
+}
+.status.selesai { 
+  background: var(--success-soft); 
+  color: var(--success); 
+}
+.status.ditolak { 
+  background: var(--danger-soft); 
+  color: var(--danger); 
+}
+
+/* Style untuk Tombol Aksi */
+.action-btns {
+  display: flex;
+  gap: 8px;
+}
+.action-btns button {
+  border: none;
+  border-radius: 6px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.btn-view {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.btn-view:hover {
+  background: var(--primary-light);
+  color: var(--white);
+}
+
+.btn-process {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.btn-process:hover {
+  background: var(--success);
+  color: var(--white);
+}
+
+/* [BARU] Modal Styles */
+.modal-overlay {
+  position: fixed; top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex; 
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+.modal-content {
+  background: var(--white);
+  padding: 30px;
+  border-radius: 14px;
+  width: 90%;
+  max-width: 500px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+.modal-content h3 {
+    color: var(--primary);
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 18px;
+}
+.modal-content .status {
+    font-size: 13px;
+}
+.detail-item {
+    margin-bottom: 10px;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--primary-soft);
+    line-height: 1.4;
+}
+.detail-item:last-child {
+    border-bottom: none;
+}
+.detail-item label {
+    font-weight: 600;
+    color: var(--text);
+    font-size: 14px;
+    display: block;
+    margin-bottom: 3px;
+}
+.detail-item span {
+    color: var(--grey);
+    font-size: 14px;
+}
+
+
+/* === Animasi Keyframes === */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fadeInRow {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* === Responsif === */
+@media (max-width: 768px) {
+  .sidebar {
+    width: 220px;
+    padding: 20px 15px;
+  }
+  .main-content {
+    padding: 20px;
+  }
+  header h1 {
+    font-size: 22px;
+  }
+  
+  .table-toolbar {
+    flex-direction: column;
+    align-items: stretch; 
+  }
+  
+  .table-container {
+    overflow-x: auto;
+  }
+  table {
+    min-width: 700px; 
+  }
+}
+
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <h2>SIPMAS - Petugas</h2>
+  
+  <a href="dashboard-petugas.html"><i class="ri-home-4-line"></i>Home</a>
+  
+  <a href="manajemen_pengaduan.html" class="active"><i class="ri-inbox-archive-line"></i>Manajemen Pengaduan</a>
+  
+  <a href="akun-petugas.html"><i class="ri-user-line"></i>Akun</a>
+  
+  <a href="login.html" class="logout-link" id="logoutBtnSidebar"><i class="ri-logout-box-line"></i>Logout</a>
+</div>
+<div class="main-content">
+  
+  <header>
+    <h1>Manajemen Pengaduan</h1>
+    
+    <button class="logout-btn" id="logoutBtn"><i class="ri-logout-circle-line"></i>Logout</button>
+  </header>
+
+  <div class="table-container">
+    <h3>Daftar Pengaduan Masuk</h3>
+
+    <div class="table-toolbar">
+      <div class="filter-group">
+        <label for="statusFilter"><i class="ri-filter-3-line"></i> Filter Status:</label>
+        <select id="statusFilter">
+          <option value="all">Semua Status</option>
+          <option value="Menunggu">Menunggu</option>
+          <option value="Diproses">Diproses</option>
+          <option value="Selesai">Selesai</option>
+          <option value="Ditolak">Ditolak</option>
+        </select>
+      </div>
+      <div class="search-group">
+        <input type="text" id="searchInput" placeholder="Cari ID, Nama, atau Kategori...">
+        <i class="ri-search-line"></i>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nama Pelapor</th>
+          <th>Kategori</th>
+          <th>Tanggal</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>#2025012</td>
+          <td>Ahmad R.</td>
+          <td>Jalan Rusak</td>
+          <td>02 Nov 2025</td>
+          <td><span class="status menunggu">Menunggu</span></td>
+          <td class="action-btns">
+            <button class="btn-view"><i class="ri-eye-line"></i>Lihat</button>
+            <button class="btn-process"><i class="ri-check-line"></i>Tindak Lanjut</button>
+          </td>
+        </tr>
+        <tr>
+          <td>#2025013</td>
+          <td>Siti L.</td>
+          <td>Kebersihan</td>
+          <td>01 Nov 2025</td>
+          <td><span class="status proses">Diproses</span></td>
+          <td class="action-btns">
+            <button class="btn-view"><i class="ri-eye-line"></i>Lihat</button>
+            <button class="btn-process"><i class="ri-refresh-line"></i>Update</button>
+          </td>
+        </tr>
+         <tr>
+          <td>#2025011</td>
+          <td>Rina Wati</td>
+          <td>Fasilitas Umum</td>
+          <td>02 Nov 2025</td>
+          <td><span class="status proses">Diproses</span></td>
+          <td class="action-btns">
+            <button class="btn-view"><i class="ri-eye-line"></i>Lihat</button>
+            <button class="btn-process"><i class="ri-refresh-line"></i>Update</button>
+          </td>
+        </tr>
+        <tr>
+          <td>#2025010</td>
+          <td>Iwan K.</td>
+          <td>Kebersihan</td>
+          <td>01 Nov 2025</td>
+          <td><span class="status menunggu">Menunggu</span></td>
+          <td class="action-btns">
+            <button class="btn-view"><i class="ri-eye-line"></i>Lihat</button>
+            <button class="btn-process"><i class="ri-check-line"></i>Tindak Lanjut</button>
+          </td>
+        </tr>
+        <tr>
+          <td>#2025009</td>
+          <td>Dimas Anggara</td>
+          <td>Lainnya</td>
+          <td>30 Okt 2025</td>
+          <td><span class="status ditolak">Ditolak</span></td>
+          <td class="action-btns">
+            <button class="btn-view"><i class="ri-eye-line"></i>Lihat</button>
+          </td>
+        </tr>
+        <tr>
+          <td>#2025008</td>
+          <td>Budi S.</td>
+          <td>Penerangan</td>
+          <td>29 Okt 2025</td>
+          <td><span class="status selesai">Selesai</span></td>
+          <td class="action-btns">
+            <button class="btn-view"><i class="ri-eye-line"></i>Lihat</button>
+          </td>
+        </tr>
+        <tr>
+          <td>#2025007</td>
+          <td>Putra Pratama</td>
+          <td>Jalan Rusak</td>
+          <td>28 Okt 2025</td>
+          <td><span class="status selesai">Selesai</span></td>
+          <td class="action-btns">
+            <button class="btn-view"><i class="ri-eye-line"></i>Lihat</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div id="detailModal" class="modal-overlay" style="display: none;">
+  <div class="modal-content">
+    <h3 id="modalTitle"></h3>
+    <div id="modalBody"></div>
+    <button id="closeModalBtn" class="btn btn-submit" style="width: 100%; margin-top: 20px;"><i class="ri-check-line"></i> Tutup</button>
+  </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  
+  // === DATA DUMMY (Simulasi dari Database) ===
+  const dummyData = {
+    "#2025012": {
+        judul: "Lubang Besar di Jalan Utama",
+        kategori: "Jalan Rusak",
+        deskripsi: "Ada lubang besar di Jalan Sudirman dekat lampu merah, sangat membahayakan pengendara motor dan mobil. Sudah 3 hari dibiarkan.",
+        lokasi: "Jl. Sudirman, depan Gedung A, dekat lampu merah.",
+        status: "Menunggu",
+        pelapor: "Ahmad R."
+    },
+    "#2025013": {
+        judul: "Sampah Liar di Belakang Pasar",
+        kategori: "Kebersihan",
+        deskripsi: "Warga membuang sampah sembarangan di lahan kosong belakang pasar. Bau menyengat dan menjadi sarang penyakit.",
+        lokasi: "Lahan Kosong belakang Pasar Induk.",
+        status: "Diproses",
+        pelapor: "Siti L."
+    },
+    "#2025011": {
+        judul: "Kerusakan Pagar Taman Kota",
+        kategori: "Fasilitas Umum",
+        deskripsi: "Pagar pembatas di Taman Kota bagian utara roboh, membuat taman tidak aman dan berantakan.",
+        lokasi: "Taman Kota, sisi Utara.",
+        status: "Diproses",
+        pelapor: "Rina Wati"
+    },
+    "#2025010": {
+        judul: "Penumpukan Sampah Musiman",
+        kategori: "Kebersihan",
+        deskripsi: "Penumpukan sampah di pinggir kali karena tidak ada armada pengangkut dalam 2 hari terakhir.",
+        lokasi: "Pinggir Kali dekat RT 05.",
+        status: "Menunggu",
+        pelapor: "Iwan K."
+    },
+    "#2025009": {
+        judul: "Laporan Palsu/Spam",
+        kategori: "Lainnya",
+        deskripsi: "Laporan berisi teks tidak jelas dan tidak ada lokasi spesifik.",
+        lokasi: "Tidak diketahui",
+        status: "Ditolak",
+        pelapor: "Dimas Anggara"
+    },
+    "#2025008": {
+        judul: "Lampu Jalan Mati",
+        kategori: "Penerangan",
+        deskripsi: "Lampu jalan utama di jalur Dedi mati, sudah 5 hari.",
+        lokasi: "Jl. Dedi, tiang no. 5.",
+        status: "Selesai",
+        pelapor: "Budi S."
+    },
+    "#2025007": {
+        judul: "Perbaikan Jalan Mulus",
+        kategori: "Jalan Rusak",
+        deskripsi: "Jalan yang sempat rusak kini sudah diperbaiki dan mulus.",
+        lokasi: "Sepanjang Jl. Mawar.",
+        status: "Selesai",
+        pelapor: "Putra Pratama"
+    },
+  };
+  
+  // Fungsi logout yang bisa dipakai ulang
+  const logout = () => {
+    if(confirm("Yakin ingin keluar?")) {
+      location.href = "login.html";
+    }
+  };
+
+  // Menambahkan event ke tombol header
+  document.getElementById("logoutBtn").onclick = logout;
+  
+  // Menambahkan event ke tombol sidebar
+  document.getElementById("logoutBtnSidebar").onclick = logout;
+
+
+  // === Interaktivitas Tabel dan Modal ===
+  
+  const searchInput = document.getElementById("searchInput");
+  const statusFilter = document.getElementById("statusFilter");
+  const tableRows = document.querySelectorAll("tbody tr");
+
+  const modalOverlay = document.getElementById("detailModal");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalBody = document.getElementById("modalBody");
+  const closeModalBtn = document.getElementById("closeModalBtn");
+
+  // Fungsi untuk filter tabel
+  const filterTable = () => {
+    const searchTerm = searchInput.value.toLowerCase();
+    const statusValue = statusFilter.value;
+
+    tableRows.forEach(row => {
+      const id = row.cells[0].textContent.toLowerCase();
+      const name = row.cells[1].textContent.toLowerCase();
+      const category = row.cells[2].textContent.toLowerCase();
+      const status = row.cells[4].textContent.trim(); 
+
+      const searchMatch = id.includes(searchTerm) || 
+                          name.includes(searchTerm) || 
+                          category.includes(searchTerm);
+      const statusMatch = (statusValue === "all") || (status === statusValue);
+
+      if (searchMatch && statusMatch) {
+        row.style.display = ""; 
+      } else {
+        row.style.display = "none"; 
+      }
+    });
+  };
+
+  // Event listener untuk search (saat mengetik) dan filter (saat memilih)
+  searchInput.addEventListener("keyup", filterTable);
+  statusFilter.addEventListener("change", filterTable);
+
+
+  // Tutup Modal
+  closeModalBtn.onclick = () => {
+      modalOverlay.style.display = 'none';
+  };
+  // Tutup modal ketika klik di luar kotak konten
+  modalOverlay.onclick = (e) => {
+      if (e.target === modalOverlay) {
+          modalOverlay.style.display = 'none';
+      }
+  };
+
+
+  // Event listener untuk tombol aksi
+  document.querySelector("tbody").addEventListener("click", function(e) {
+    const target = e.target.closest("button");
+    if (!target) return;
+
+    const row = target.closest("tr");
+    const aduanID = row.cells[0].textContent.trim();
+    const statusCell = row.cells[4];
+    const data = dummyData[aduanID]; // Ambil data dari dummyData
+
+    // Aksi untuk tombol "Lihat"
+    if (target.classList.contains("btn-view")) {
+        e.preventDefault(); 
+        
+        if (data) {
+            // Tampilkan data di Modal
+            const statusClass = data.status.toLowerCase().replace(/\s/g, '');
+            const statusBadgeHtml = `<span class="status ${statusClass}">${data.status}</span>`;
+            
+            modalTitle.innerHTML = `Detail Aduan ${aduanID} ${statusBadgeHtml}`;
+
+            modalBody.innerHTML = `
+                <div class="detail-item"><label>Pelapor</label><span>${data.pelapor}</span></div>
+                <div class="detail-item"><label>Kategori</label><span>${data.kategori}</span></div>
+                <div class="detail-item"><label>Judul</label><span>${data.judul}</span></div>
+                <div class="detail-item"><label>Lokasi Kejadian</label><span>${data.lokasi}</span></div>
+                <div class="detail-item"><label>Deskripsi Lengkap</label><span>${data.deskripsi}</span></div>
+                <div class="detail-item"><label>Lampiran</label><span>${data.lampiran ? data.lampiran.name : 'Tidak Ada'}</span></div>
+            `;
+            
+            modalOverlay.style.display = 'flex'; // Tampilkan modal
+        } else {
+            alert(`Data untuk Aduan ${aduanID} tidak ditemukan.`);
+        }
+    }
+
+    // Aksi untuk tombol "Proses" (Tindak Lanjut / Update)
+    if (target.classList.contains("btn-process")) {
+      
+      if (target.textContent.includes("Tindak Lanjut")) {
+        if (confirm(`Tindak lanjuti Aduan ${aduanID}? Status akan diubah menjadi 'Diproses'.`)) {
+          statusCell.innerHTML = '<span class="status proses">Diproses</span>';
+          target.innerHTML = '<i class="ri-refresh-line"></i>Update';
+          alert(`Aduan ${aduanID} sekarang sedang diproses!`);
+        }
+      } 
+      else if (target.textContent.includes("Update")) {
+        if (confirm(`Sudah selesaikan Aduan ${aduanID}? Status akan diubah menjadi 'Selesai'.`)) {
+          statusCell.innerHTML = '<span class="status selesai">Selesai</span>';
+          target.remove(); 
+          alert(`Aduan ${aduanID} telah diselesaikan.`);
+        }
+      }
+    }
+  });
+
+});
+</script>
+
+</body>
+</html>

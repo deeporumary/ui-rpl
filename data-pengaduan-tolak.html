@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Ditolak | SIPMAS Admin</title>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* CSS Global */
+:root { --primary: #364C84; --bg: #F6F8FC; --white: #fff; --text: #2E3A59; --danger: #dc3545; --grey: #555; --primary-soft: #EEF1FB; }
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+body { display: flex; min-height: 100vh; background: var(--bg); }
+
+/* Sidebar */
+.sidebar { width: 250px; background: linear-gradient(180deg, var(--primary) 0%, #2a3b6a 100%); color: #fff; padding: 28px 22px; display: flex; flex-direction: column; position: fixed; height: 100%; }
+.sidebar h2 { font-size: 22px; margin-bottom: 40px; font-weight: 600; text-align: center; }
+.sidebar a { display: flex; align-items: center; gap: 10px; padding: 12px 14px; margin-bottom: 10px; text-decoration: none; color: #ffffffcc; border-radius: 10px; font-weight: 500; }
+.sidebar a:hover, .sidebar a.active { background: rgba(255,255,255,0.18); color: #fff; }
+
+/* Content */
+.main-content { flex: 1; padding: 30px 40px; margin-left: 250px; }
+.btn-back { display: inline-flex; align-items: center; gap: 5px; color: var(--text); text-decoration: none; font-weight: 500; margin-bottom: 15px; }
+
+/* Tabel Utama */
+.table-box { background: var(--white); border-radius: 14px; padding: 25px; border: 1px solid #e2e7f7; box-shadow: 0 4px 16px rgba(54, 76, 132, 0.08); }
+table { width: 100%; border-collapse: collapse; }
+th { background: #fde8e8; color: #c0392b; padding: 14px; text-align: left; font-weight: 600; } 
+td { padding: 14px; border-bottom: 1px solid #eee; color: var(--text); vertical-align: middle; }
+
+/* Tombol Aksi */
+.btn-action { padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; border: none; margin-right: 5px; transition: .2s; }
+.btn-view { background: #EEF1FB; color: var(--primary); }
+.btn-view:hover { background: var(--primary); color: #fff; }
+
+
+/* === MODAL STYLES === */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.5); display: none; 
+  align-items: center; justify-content: center; z-index: 1000;
+  animation: fadeIn 0.3s ease;
+}
+
+.modal-content {
+  background: var(--white); padding: 30px; border-radius: 14px;
+  width: 90%; max-width: 800px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  transform: translateY(20px); animation: slideUp 0.3s forwards;
+  position: relative;
+  max-height: 90vh; /* Agar bisa di-scroll jika panjang */
+  display: flex; flex-direction: column;
+}
+
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 15px; }
+.modal-header h3 { font-size: 20px; color: var(--danger); font-weight: 600; }
+.close-modal { background: none; border: none; font-size: 24px; color: var(--grey); cursor: pointer; }
+
+/* Area Scrollable untuk Tabel Detail */
+.modal-body { overflow-y: auto; flex: 1; padding-bottom: 20px; }
+
+/* Tabel dalam Modal */
+.detail-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.detail-table th { background: #fde8e8; color: #c0392b; font-weight: 600; padding: 10px; border-bottom: 2px solid #f5c6cb; position: sticky; top: 0; }
+.detail-table td { padding: 10px; border-bottom: 1px solid #eee; color: var(--text); }
+.status-badge { 
+    display: inline-block; padding: 4px 10px; border-radius: 20px; 
+    font-size: 11px; font-weight: 600; background: #fde8e8; color: #c0392b;
+}
+.id-text { font-weight: 700; color: var(--primary); font-size: 14px; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <h2>SIPMAS Admin</h2>
+  <a href="dashboard-admin.html"><i class="ri-dashboard-line"></i>Dashboard</a>
+  <a href="manajemen-kategori.html" class="active"><i class="ri-database-2-line"></i>Manajemen Kategori</a>
+</div>
+
+<div class="main-content">
+  <a href="manajemen-kategori.html" class="btn-back"><i class="ri-arrow-left-line"></i> Kembali</a>
+  
+  <header style="margin-bottom: 25px;">
+    <h1 style="font-size: 24px; color: var(--primary); font-weight: 600;">Daftar Pengaduan Ditolak</h1>
+    <p style="color: #666; font-size: 14px;">Rekapitulasi pengaduan yang ditolak (spam, tidak valid, dsb).</p>
+  </header>
+
+  <div class="table-box">
+    <table>
+      <thead>
+        <tr>
+          <th>Nama Kategori</th>
+          <th>Jumlah</th>
+          <th width="150">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Laporan Palsu / Spam</td>
+          <td style="font-weight: bold; font-size: 16px;">45</td>
+          <td>
+            <button class="btn-action btn-view" data-type="spam">
+                <i class="ri-eye-line"></i> Lihat
+            </button>
+          </td>
+        </tr>
+        <tr>
+          <td>Data Tidak Lengkap</td>
+          <td style="font-weight: bold; font-size: 16px;">12</td>
+          <td>
+            <button class="btn-action btn-view" data-type="incomplete">
+                <i class="ri-eye-line"></i> Lihat
+            </button>
+          </td>
+        </tr>
+        <tr>
+          <td>Salah Instansi</td>
+          <td style="font-weight: bold; font-size: 16px;">8</td>
+          <td>
+            <button class="btn-action btn-view" data-type="wrong_instance">
+                <i class="ri-eye-line"></i> Lihat
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div id="detailListModal" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle"><i class="ri-error-warning-line"></i> Daftar Pengaduan Ditolak</h3>
+            <button class="close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <table class="detail-table">
+                <thead>
+                    <tr>
+                        <th>ID Laporan</th>
+                        <th>Pelapor</th>
+                        <th>Alasan Penolakan / Detail</th>
+                        <th>Tanggal</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="detailTableBody">
+                    </tbody>
+            </table>
+        </div>
+        </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    
+    const viewBtns = document.querySelectorAll('.btn-view');
+    const modal = document.getElementById('detailListModal');
+    const closeBtns = document.querySelectorAll('.close-modal');
+    const modalTitle = document.getElementById('modalTitle');
+    const detailTableBody = document.getElementById('detailTableBody');
+
+    // Data Dummy (Format ID #2025-XXX)
+    const dummyData = {
+        'spam': [
+            {id: '#2025-150', name: 'Anonim', reason: 'Isi laporan tidak jelas / acak', date: '01 Nov 2025'},
+            {id: '#2025-151', name: 'User123', reason: 'Promosi produk ilegal', date: '02 Nov 2025'},
+            {id: '#2025-152', name: 'Bot_X', reason: 'Spam otomatis terdeteksi sistem', date: '03 Nov 2025'},
+            {id: '#2025-153', name: 'Anonim', reason: 'Kata-kata kasar/tidak pantas', date: '04 Nov 2025'},
+            {id: '#2025-154', name: 'Jojo', reason: 'Laporan palsu berulang (Prank)', date: '05 Nov 2025'},
+            {id: '#2025-155', name: 'Guest99', reason: 'Tes sistem (Bukan aduan)', date: '05 Nov 2025'},
+            {id: '#2025-156', name: 'Hacker1', reason: 'Mencoba injeksi script', date: '06 Nov 2025'},
+            {id: '#2025-157', name: 'Anonim', reason: 'Upload gambar tidak relevan', date: '06 Nov 2025'},
+            {id: '#2025-158', name: 'SpamBot', reason: 'Iklan obat-obatan', date: '07 Nov 2025'},
+            {id: '#2025-159', name: 'User007', reason: 'Laporan fiktif / Hoax', date: '07 Nov 2025'},
+            {id: '#2025-160', name: 'Dina M.', reason: 'Spam karakter berulang', date: '08 Nov 2025'},
+            {id: '#2025-161', name: 'Anonim', reason: 'Duplikasi laporan #2025-150', date: '08 Nov 2025'}
+        ],
+        'incomplete': [
+            {id: '#2025-088', name: 'Budi Santoso', reason: 'Lokasi kejadian tidak disertakan', date: '01 Nov 2025'},
+            {id: '#2025-089', name: 'Siti Aminah', reason: 'Bukti foto buram / tidak valid', date: '02 Nov 2025'},
+            {id: '#2025-090', name: 'Rian D.', reason: 'Deskripsi terlalu singkat ("Tolong")', date: '03 Nov 2025'},
+            {id: '#2025-091', name: 'Kiki Amalia', reason: 'Kategori tidak sesuai deskripsi', date: '03 Nov 2025'},
+            {id: '#2025-092', name: 'Anonim', reason: 'Tidak ada lampiran bukti', date: '04 Nov 2025'},
+            {id: '#2025-093', name: 'Fajar', reason: 'Alamat tidak lengkap (Hanya nama kota)', date: '05 Nov 2025'},
+            {id: '#2025-094', name: 'Lia P.', reason: 'Kronologi kejadian tidak jelas', date: '06 Nov 2025'},
+            {id: '#2025-095', name: 'User Baru', reason: 'Identitas pelapor tidak valid', date: '07 Nov 2025'},
+            {id: '#2025-096', name: 'Warga', reason: 'File video corrupt', date: '08 Nov 2025'},
+            {id: '#2025-097', name: 'Pak RT', reason: 'Deskripsi kosong', date: '09 Nov 2025'}
+        ],
+        'wrong_instance': [
+            {id: '#2025-045', name: 'Dedi K.', reason: 'Kewenangan Pemerintah Pusat', date: '01 Nov 2025'},
+            {id: '#2025-046', name: 'Lina M.', reason: 'Bukan wilayah kerja Kota ini', date: '01 Nov 2025'},
+            {id: '#2025-047', name: 'Supri', reason: 'Wewenang Kepolisian (Tindak Pidana)', date: '02 Nov 2025'},
+            {id: '#2025-048', name: 'Anonim', reason: 'Masalah Sengketa Tanah Pribadi', date: '03 Nov 2025'},
+            {id: '#2025-049', name: 'Toko A', reason: 'Komplain Pelanggan (Bukan Layanan Publik)', date: '04 Nov 2025'},
+            {id: '#2025-050', name: 'Rudi', reason: 'Wewenang PLN Pusat', date: '05 Nov 2025'},
+            {id: '#2025-051', name: 'Sari', reason: 'Urusan Perbankan Swasta', date: '06 Nov 2025'},
+            {id: '#2025-052', name: 'Bambang', reason: 'Salah alamat instansi', date: '07 Nov 2025'}
+        ]
+    };
+
+    // Fungsi Buka Modal
+    viewBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const type = this.getAttribute('data-type'); // Ambil tipe data
+            const data = dummyData[type] || [];
+            
+            // Set Judul Modal
+            let categoryName = "";
+            if(type === 'spam') categoryName = "Laporan Palsu / Spam";
+            else if(type === 'incomplete') categoryName = "Data Tidak Lengkap";
+            else if(type === 'wrong_instance') categoryName = "Salah Instansi";
+
+            modalTitle.innerHTML = `<i class="ri-error-warning-line"></i> Detail: ${categoryName}`;
+            
+            // Bersihkan isi tabel lama
+            detailTableBody.innerHTML = '';
+
+            // Masukkan data baru ke tabel
+            if (data.length > 0) {
+                data.forEach(item => {
+                    const row = `
+                        <tr>
+                            <td class="id-text">${item.id}</td>
+                            <td>${item.name}</td>
+                            <td>${item.reason}</td>
+                            <td>${item.date}</td>
+                            <td><span class="status-badge">Ditolak</span></td>
+                        </tr>
+                    `;
+                    detailTableBody.innerHTML += row;
+                });
+            } else {
+                detailTableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:20px;">Tidak ada data detail.</td></tr>';
+            }
+
+            modal.style.display = 'flex';
+        });
+    });
+
+    // Fungsi Tutup Modal (Hanya tombol X dan klik luar)
+    closeBtns.forEach(btn => btn.addEventListener('click', () => modal.style.display = 'none'));
+    window.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+
+});
+</script>
+
+</body>
+</html>

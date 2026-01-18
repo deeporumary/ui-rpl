@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Akun | SIPMAS</title>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* === [FIX] Style Dasar (Sama seperti halaman lain) === */
+:root {
+  --primary: #364C84;
+  --primary-light: #4C63A8;
+  --primary-soft: #EEF1FB;
+  --bg: #F6F8FC;
+  --text: #2E3A59;
+  --white: #fff;
+  --grey: #555;
+  --success: #28a745;
+  --warning: #f57f17;
+  --warning-bg: #fff8e1;
+  --danger: #dc3545;
+  --shadow: 0 4px 16px rgba(54, 76, 132, 0.08);
+}
+
+* {
+  margin: 0; padding: 0; box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+/* === [FIX] Sidebar (Sama seperti halaman lain) === */
+.sidebar {
+  width: 250px; background: linear-gradient(180deg, var(--primary) 0%, #2a3b6a 100%);
+  color: var(--white); padding: 28px 22px; display: flex; flex-direction: column;
+}
+.sidebar h2 { font-size: 22px; margin-bottom: 40px; font-weight: 600; text-align: center; }
+.sidebar a {
+  display: flex; align-items: center; gap: 12px; padding: 14px;
+  margin-bottom: 10px; text-decoration: none; color: #ffffffcc;
+  border-radius: 10px; font-weight: 500; transition: all 0.3s ease;
+}
+.sidebar a:hover, .sidebar a.active {
+  background: rgba(255, 255, 255, 0.18); color: var(--white); transform: translateX(5px);
+}
+.sidebar a i { font-size: 20px; }
+.sidebar a.logout-link { margin-top: auto; }
+
+/* === Main Content (Sama seperti halaman lain) === */
+.main-content {
+  flex: 1; padding: 30px 40px; overflow-y: auto;
+}
+
+/* === [FIX] Header (Sama seperti halaman lain) === */
+header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 25px; animation: fadeInDown 0.5s ease-out;
+}
+header h1 { font-size: 26px; color: var(--primary); font-weight: 600; }
+.logout-btn {
+  background: var(--primary-soft); padding: 8px 16px; border-radius: 8px;
+  border: 1px solid var(--primary-light); color: var(--primary); cursor: pointer;
+  font-weight: 500; display: flex; align-items: center; gap: 6px;
+  transition: all 0.3s ease;
+}
+.logout-btn:hover {
+  background: var(--primary-light); color: var(--white);
+  box-shadow: 0 4px 10px rgba(54, 76, 132, 0.2); transform: translateY(-2px);
+}
+
+/* === Card (Style dasar sama, layout custom) === */
+.card {
+  background: var(--white);
+  padding: 32px;
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  border: 1px solid #e2e7f7;
+  max-width: 600px; /* Layout khusus halaman akun */
+  margin: 0 auto; /* Tengah */
+  animation: fadeInUp 0.6s ease-out;
+  animation-fill-mode: both;
+}
+
+/* Profile */
+.profile {
+  text-align: center;
+  border-bottom: 1px solid #eef1fb; /* [FIX] Tambah pemisah */
+  padding-bottom: 24px;
+}
+.profile img {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid var(--primary-soft);
+  box-shadow: 0 2px 8px rgba(54, 76, 132, 0.15);
+  margin-bottom: 16px;
+}
+.profile h2 {
+  color: var(--primary);
+  margin-bottom: 5px;
+  font-size: 22px;
+}
+.profile p {
+  color: var(--grey); /* [FIX] Ganti warna agar lebih standar */
+  font-size: 14px;
+  margin-bottom: 0; /* Hapus margin bawah */
+}
+
+/* Info */
+.info {
+  margin-top: 24px;
+  text-align: left;
+}
+.info-item {
+  margin-bottom: 16px;
+  /* [FIX] Tampilan lebih rapi */
+  display: flex;
+  flex-direction: column;
+}
+.info-item label {
+  font-weight: 600;
+  color: var(--text);
+  display: block;
+  font-size: 13px; /* Kecilkan label */
+  margin-bottom: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.info-item span {
+  color: var(--grey);
+  font-size: 15px; /* Besarkan isi */
+  padding: 8px 0;
+}
+
+/* [FIX] Tombol Aksi (Style disamakan) */
+.actions {
+  text-align: center;
+  margin-top: 25px;
+  border-top: 1px solid #eef1fb;
+  padding-top: 24px;
+  display: flex; /* [FIX] Flexbox agar rapi */
+  gap: 14px;
+  display: flex; /* [FIX] Flexbox agar rapi */
+  gap: 14px;
+}
+
+/* Tambahkan ini di bagian CSS Anda */
+.actions a.btn-logout {
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid var(--primary-light);
+    /* Menggunakan style yang sama dengan btn-logout */
+    background: var(--primary-soft);
+    color: var(--primary);
+    text-decoration: none; /* Penting untuk tag a */
+    transition: all 0.2s ease;
+}
+.actions a.btn-logout:hover {
+    background: #dee3f8; 
+    transform: translateY(-2px); 
+}
+.btn {
+  flex-grow: 1; /* [FIX] Tombol jadi full width */
+  padding: 12px 24px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 15px;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center; /* [FIX] Teks di tengah */
+  gap: 8px;
+}
+.btn-edit {
+  background: var(--primary);
+  color: var(--white);
+  box-shadow: 0 4px 12px rgba(54, 76, 132, 0.2);
+}
+.btn-edit:hover { 
+  background: var(--primary-light); 
+  transform: translateY(-2px); 
+}
+.btn-logout {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid var(--primary-light);
+}
+.btn-logout:hover { 
+  background: #dee3f8; 
+  transform: translateY(-2px); 
+}
+
+/* === Animasi Keyframes (Sama) === */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* === Responsif (Sama) === */
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .main-content { padding: 20px; }
+  .card { padding: 24px; }
+  .actions { flex-direction: column; } /* Tombol menumpuk di mobile */
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+  <h2>SIPMAS</h2>
+  <a href="dashboard-user.html"><i class="ri-home-4-line"></i>Home</a>
+  <a href="status.html"><i class="ri-bar-chart-line"></i>Status Aduan Saya</a>
+  <a href="akun-user.html" class="active"><i class="ri-user-line"></i>Akun Saya</a>
+  <a href="login.html" class="logout-link" id="logoutSidebar"><i class="ri-logout-box-line"></i>Logout</a>
+</div>
+<div class="main-content">
+
+<header>
+  <h1>Informasi Akun</h1>
+  <button class="logout-btn" id="logoutBtn"><i class="ri-logout-circle-line"></i> Logout</button>
+</header>
+
+<div class="card">
+  <div class="profile">
+    <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="Foto Profil">
+    <h2>Mary Deeporu Monica</h2>
+    <p>Warga Kota Jakarta - ID #USR0925</p>
+  </div>
+
+  <div class="info">
+    <div class="info-item">
+      <label>Nama Lengkap:</label>
+      <span>Mary Deeporu Monica</span>
+    </div>
+    <div class="info-item">
+      <label>Email:</label>
+      <span>deeporumary@email.com</span>
+    </div>
+    <div class="info-item">
+      <label>No. Telepon:</label>
+      <span>0812-3456-7890</span>
+    </div>
+    <div class="info-item">
+      <label>Alamat:</label>
+      <span>Jl. Melati No. 45, Kota Jakarta</span>
+    </div>
+    <div class="info-item">
+      <label>Tanggal Bergabung:</label>
+      <span>12 Januari 2024</span>
+    </div>
+  </div>
+
+<div class="actions">
+    <button class="btn btn-edit"><i class="ri-edit-2-line"></i> Edit Profil</button>
+    <a href="verify.html" class="btn btn-logout" style="text-decoration: none;"><i class="ri-key-2-line"></i> Ubah Password</a>
+    <button class="btn btn-logout" id="logoutBtn2"><i class="ri-logout-box-line"></i> Logout</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+const logout = () => {
+  if (confirm("Yakin ingin keluar?")) location.href = "login.html";
+};
+// [FIX] Menggabungkan semua event listener logout
+document.getElementById("logoutBtn").onclick = logout;
+document.getElementById("logoutBtn2").onclick = logout;
+document.getElementById("logoutSidebar").onclick = logout;
+
+document.querySelector(".btn-edit").onclick = () => {
+  alert("Fitur edit profil akan segera tersedia 🔧");
+};
+</script>
+
+</body>
+</html>

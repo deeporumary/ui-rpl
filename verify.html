@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verifikasi | SIPMAS</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* === [PENYESUAIAN] SEMUA CSS DISAMAKAN DENGAN SIGNUP === */
+        :root {
+            --primary: #364C84;
+            --primary-light: #4C63A8;
+            
+            /* Warna background body yang lebih biru */
+            --primary-soft: #C2D9FF; 
+            --lighter-blue: #D4E7FE; 
+            
+            --bg: #F6F8FC;
+            --text: #2E3A59;
+            --white: #FFFFFF;
+            --grey: #555;
+            --success: #28a745; /* Tetap ada untuk success message */
+            --danger: #dc3545;
+            --shadow: 0 10px 25px rgba(54, 76, 132, 0.1);
+            
+            --grad-start: #4C63A8; 
+            --grad-end: #6A82FB;
+            
+            /* Warna untuk background dekoratif (blob) */
+            --blob-color-1: #F0F8FF; 
+            --blob-color-2: #E6F0FF; 
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(to bottom right, var(--lighter-blue) 0%, var(--primary-soft) 100%);
+            overflow: hidden; 
+            position: relative; 
+        }
+
+        /* Pseudo-elemen dekoratif untuk background */
+        body::before,
+        body::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%; 
+            background: radial-gradient(circle, var(--blob-color-1) 0%, var(--blob-color-2) 100%);
+            opacity: 0.6; 
+            filter: blur(80px); 
+            z-index: 0; 
+            animation: subtleMove 10s ease-in-out infinite alternate; 
+        }
+
+        body::before {
+            width: 400px;
+            height: 400px;
+            top: -100px;
+            left: -150px;
+            animation-delay: 0s;
+        }
+
+        body::after {
+            width: 500px;
+            height: 500px;
+            bottom: -150px;
+            right: -100px;
+            animation-delay: 2s; 
+        }
+
+        @keyframes subtleMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(30px, 20px); }
+        }
+        
+        /* Layout Satu Kotak */
+        .single-box-container {
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            width: 450px; 
+            max-width: 95%; 
+            padding: 40px; 
+            animation: fadeInUp 0.7s ease-out;
+            transition: transform 0.4s ease-out, box-shadow 0.4s ease-out;
+            z-index: 1; 
+            position: relative;
+            text-align: center; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            min-height: 400px; /* Memberi tinggi agar konsisten */
+            justify-content: center; /* Memusatkan konten sukses */
+        }
+
+        .single-box-container:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(54, 76, 132, 0.2);
+        }
+
+        /* Style untuk pesan sukses (disesuaikan agar pas di single-box) */
+        .success-message {
+            text-align: center;
+            animation: fadeIn 0.5s ease-out;
+            width: 100%;
+        }
+        .success-message i {
+            font-size: 60px;
+            color: var(--success);
+            line-height: 1;
+            margin-bottom: 16px;
+        }
+        .success-message h2 {
+            font-size: 22px;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+        .success-message p {
+            font-size: 15px;
+            color: var(--grey);
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        /* [PENYESUAIAN] Dihapus prefix .login-form */
+        h2 {
+            color: var(--primary);
+            font-size: 28px;
+            margin-bottom: 10px;
+            font-weight: 600;
+            text-align: center; /* Disesuaikan ke tengah */
+        }
+
+        /* [PENYESUAIAN] Dihapus prefix .login-form */
+        p.subtext {
+            color: var(--grey);
+            font-size: 14px;
+            margin-bottom: 30px;
+            text-align: center; /* Disesuaikan ke tengah */
+        }
+
+        .input-group {
+            text-align: left;
+            margin-bottom: 20px;
+            position: relative;
+            width: 100%; /* [PENYESUAIAN] Pastikan lebar penuh di dalam box */
+        }
+
+        .input-group label {
+            display: block;
+            color: var(--text);
+            font-weight: 500;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            border: 1px solid #d8deed;
+            border-radius: 8px;
+            outline: none;
+            font-size: 15px;
+            color: var(--text);
+            transition: all 0.3s ease;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(2px); 
+            color: var(--grey);
+            font-size: 20px;
+            transition: color 0.3s ease, transform 0.3s ease;
+        }
+        
+        .input-group input:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(54, 76, 132, 0.15);
+        }
+        
+        .input-group input:focus + i {
+            color: var(--primary);
+            transform: translateY(2px) scale(1.1); /* [PENYESUAIAN] Efek dari signup */
+        }
+
+        /* Ikon show/hide password */
+        .toggle-password {
+            position: absolute;
+            left: auto;
+            right: 15px;
+            top: 50%;
+            transform: translateY(2px);
+            color: var(--grey);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .error-message {
+            color: var(--danger);
+            font-size: 13px;
+            margin-top: 5px;
+            text-align: left;
+            display: none;
+            width: 100%; /* [PENYESUAIAN] */
+        }
+        
+        .resend {
+            text-align: right;
+            margin-top: -10px;
+            margin-bottom: 20px;
+            width: 100%; /* [PENYESUAIAN] */
+        }
+        .resend a {
+            font-size: 14px;
+            color: var(--primary-light);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .resend a:hover {
+            text-decoration: underline;
+        }
+        
+        /* [PENYESUAIAN] Menggunakan style .btn-login dari signup */
+        .btn-login {
+            width: 100%;
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none; /* Untuk link sukses */
+            margin-top: 10px; /* Jarak dari form */
+
+            background: linear-gradient(to right, var(--grad-start), var(--grad-end), var(--grad-start));
+            background-size: 200% auto;
+            background-position: left center;
+            transition: all 0.3s ease, background-position 0.5s ease;
+        }
+
+        .btn-login:hover {
+            background-position: right center; 
+            box-shadow: 0 4px 12px rgba(54, 76, 132, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .btn-login:disabled {
+            background: var(--grey);
+            cursor: not-allowed;
+        }
+        
+        .back-link {
+            display: block;
+            margin-top: 25px;
+            font-size: 14px;
+            text-align: center;
+            width: 100%; /* [PENYESUAIAN] */
+        }
+        .back-link a {
+            color: var(--primary-light);
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Dihapus: .login-illustration */
+
+        /* Animasi */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* [PENYESUAIAN] Responsif disamakan dengan signup */
+        @media (max-width: 800px) {
+            body::before, body::after {
+                display: none; 
+            }
+            .single-box-container {
+                padding: 30px; 
+            }
+            h2 {
+                font-size: 24px;
+            }
+            p.subtext {
+                font-size: 13px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .single-box-container {
+                width: 100%; 
+                min-height: 100vh; /* [PENYESUAIAN] Agar penuh di mobile */
+                border-radius: 0; 
+                box-shadow: none; 
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="single-box-container" id="formSide">
+    </div>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        
+        const formSide = document.getElementById("formSide");
+        // Variabel form dideklarasikan di scope luar
+        let verifyForm, codeEl, newPassEl, confirmPassEl, submitButton, errorMessage;
+        let toggleNewPass, toggleConfirmPass;
+
+        // === Fungsi untuk menampilkan form awal ===
+        function showForm() {
+            formSide.innerHTML = `
+                <h2>Verifikasi Akun</h2>
+                <p class="subtext">Masukkan kode verifikasi dan buat password baru.</p>
+
+                <form id="verifyForm" novalidate style="width: 100%;">
+                    <div class="input-group">
+                        <label for="code">Kode Verifikasi</label>
+                        <input type="text" id="code" placeholder="Masukkan 6 digit kode" maxlength="6" required>
+                        <i class="ri-shield-keyhole-line"></i>
+                    </div>
+
+                    <div class="resend"><a href="#">Kirim Ulang Kode</a></div>
+
+                    <div class="input-group">
+                        <label for="newpass">Kata Sandi Baru</label>
+                        <input type="password" id="newpass" placeholder="Masukkan kata sandi baru" required>
+                        <i class="ri-lock-line"></i>
+                        <i class="ri-eye-line toggle-password" id="toggleNewPass"></i>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="confirmpass">Konfirmasi Kata Sandi</label>
+                        <input type="password" id="confirmpass" placeholder="Ulangi kata sandi baru" required>
+                        <i class="ri-lock-line"></i>
+                        <i class="ri-eye-line toggle-password" id="toggleConfirmPass"></i>
+                    </div>
+                    
+                    <p class="error-message" id="errorMessage"></p>
+
+                    <button type="submit" class="btn-login" id="submitButton">Reset Password</button>
+                    
+                    <div class="back-link">
+                        <a href="login.html"><i class="ri-arrow-left-line"></i> Kembali ke Login</a>
+                    </div>
+                </form>
+            `;
+            
+            // Ambil elemen setelah form di-render
+            verifyForm = document.getElementById("verifyForm");
+            codeEl = document.getElementById("code");
+            newPassEl = document.getElementById("newpass");
+            confirmPassEl = document.getElementById("confirmpass");
+            submitButton = document.getElementById("submitButton");
+            errorMessage = document.getElementById("errorMessage");
+            toggleNewPass = document.getElementById("toggleNewPass");
+            toggleConfirmPass = document.getElementById("toggleConfirmPass");
+            
+            // Tambahkan event listener
+            verifyForm.onsubmit = handleFormSubmit;
+            toggleNewPass.onclick = () => togglePasswordVisibility(newPassEl, toggleNewPass);
+            toggleConfirmPass.onclick = () => togglePasswordVisibility(confirmPassEl, toggleConfirmPass);
+        }
+        
+        // === Fungsi untuk menampilkan pesan sukses ===
+        function showSuccessMessage() {
+            formSide.innerHTML = `
+                <div class="success-message">
+                    <i class="ri-checkbox-circle-fill"></i>
+                    <h2>Password Direset!</h2>
+                    <p>Password Anda telah berhasil diubah. Silakan login kembali dengan password baru Anda.</p>
+                    <a href="login.html" class="btn-login">
+                        Kembali ke Login
+                    </a>
+                </div>
+            `;
+        }
+        
+        // === Fungsi Toggle Password ===
+        function togglePasswordVisibility(inputEl, toggleEl) {
+            const type = inputEl.getAttribute("type") === "password" ? "text" : "password";
+            inputEl.setAttribute("type", type);
+            
+            if (type === "text") {
+                toggleEl.classList.remove("ri-eye-line");
+                toggleEl.classList.add("ri-eye-off-line");
+            } else {
+                toggleEl.classList.remove("ri-eye-off-line");
+                toggleEl.classList.add("ri-eye-line");
+            }
+        }
+
+        // === Logika Submit Interaktif ===
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            errorMessage.style.display = "none";
+            // [PENYESUAIAN] Hapus class error dari .input-group (seperti di signup)
+            codeEl.closest('.input-group').classList.remove("input-error");
+            newPassEl.closest('.input-group').classList.remove("input-error");
+            confirmPassEl.closest('.input-group').classList.remove("input-error");
+            
+            const code = codeEl.value.trim();
+            const newPass = newPassEl.value.trim();
+            const confirmPass = confirmPassEl.value.trim();
+
+            // Validasi
+            if (code.length < 6) {
+                errorMessage.innerText = "Kode verifikasi harus 6 digit.";
+                errorMessage.style.display = "block";
+                codeEl.closest('.input-group').classList.add("input-error"); // [PENYESUAIAN]
+                codeEl.focus();
+                return;
+            }
+            if (newPass.length < 6) {
+                errorMessage.innerText = "Password baru minimal harus 6 karakter.";
+                errorMessage.style.display = "block";
+                newPassEl.closest('.input-group').classList.add("input-error"); // [PENYESUAIAN]
+                newPassEl.focus();
+                return;
+            }
+            if (newPass !== confirmPass) {
+                errorMessage.innerText = "Konfirmasi password tidak cocok.";
+                errorMessage.style.display = "block";
+                confirmPassEl.closest('.input-group').classList.add("input-error"); // [PENYESUAIAN]
+                confirmPassEl.focus();
+                return;
+            }
+
+            submitButton.disabled = true;
+            submitButton.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Memproses...';
+
+            // Simulasi
+            setTimeout(() => {
+                // Ganti konten card dengan pesan sukses
+                showSuccessMessage();
+            }, 2000); 
+        };
+        
+        // Tampilkan form awal saat halaman dimuat
+        showForm();
+
+        // [PENYESUAIAN] Menambahkan style untuk class .input-error (sama seperti signup.html)
+        const styleSheet = document.createElement("style");
+        styleSheet.type = "text/css";
+        styleSheet.innerText = `
+            .input-error input { 
+                border-color: var(--danger) !important;
+                box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.15) !important;
+            }
+            .input-error i { /* [PENYESUAIAN] Target semua ikon, bukan hanya + i */
+                color: var(--danger) !important;
+            }
+        `;
+        document.head.appendChild(styleSheet);
+
+    });
+    </script>
+</body>
+</html>

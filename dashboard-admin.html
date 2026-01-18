@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Admin | SIPMAS</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<style>
+/* Style Konsisten */
+:root {
+  --primary: #364C84;
+  --primary-light: #4C63A8;
+  --primary-soft: #EEF1FB;
+  --bg: #F6F8FC;
+  --text: #2E3A59;
+  --white: #fff;
+  --grey: #555;
+  --success: #28a745;
+  --warning: #ffc107;
+  --danger: #dc3545; 
+  --shadow: 0 4px 16px rgba(54, 76, 132, 0.08);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+body { display: flex; min-height: 100vh; background: var(--bg); transition: margin-left 0.3s; }
+
+/* SIDEBAR */
+.sidebar {
+  width: 250px; background: linear-gradient(180deg, var(--primary) 0%, #2a3b6a 100%);
+  color: #fff; padding: 28px 22px; display: flex; flex-direction: column;
+  position: fixed; 
+  height: 100%;
+  left: 0;
+  top: 0;
+  z-index: 1000;
+  transition: transform 0.3s ease;
+}
+.sidebar.hidden { transform: translateX(-100%); }
+.sidebar h2 { font-size: 22px; margin-bottom: 40px; font-weight: 600; text-align: center; letter-spacing: .5px; }
+.sidebar a {
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px; margin-bottom: 10px;
+  text-decoration: none; color: #ffffffcc; border-radius: 10px; font-weight: 500; transition: .25s;
+}
+.sidebar a:hover, .sidebar a.active { background: rgba(255,255,255,0.18); color: #fff; }
+.sidebar .logout-link { margin-top: auto; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px; }
+
+/* MAIN CONTENT */
+.main-content {
+    flex: 1; padding: 30px 40px; margin-left: 250px; 
+    transition: margin-left 0.3s ease;
+}
+.main-content.full-width { margin-left: 0; }
+
+/* HEADER */
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+header h1 { font-size: 26px; color: var(--primary); font-weight: 600; }
+.user-info { display: flex; align-items: center; gap: 10px; font-weight: 500; color: var(--primary); cursor: pointer; }
+.menu-toggle { display: none; font-size: 24px; color: var(--primary); cursor: pointer; margin-right: 20px; }
+.header-left { display: flex; align-items: center; }
+
+/* FILTER SECTION */
+.filter-section {
+    background: var(--white);
+    padding: 15px 20px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    margin-bottom: 25px;
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    border: 1px solid #e2e7f7;
+    flex-wrap: wrap;
+}
+.filter-group { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 200px; }
+.filter-group label { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; }
+.filter-group select {
+    width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid #d0d6ef;
+    font-size: 14px; color: var(--text); outline: none; cursor: pointer;
+    background-color: #f9fbff;
+}
+.filter-group select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(54, 76, 132, 0.1); }
+
+/* CARDS */
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 32px; }
+.card {
+  background: #fff; border-radius: 14px; padding: 20px; text-align: center;
+  box-shadow: var(--shadow); border: 1px solid #e2e7f7; cursor: pointer; transition: all .3s; 
+}
+.card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(54, 76, 132, 0.15); }
+.card h2 { color: var(--primary); font-size: 28px; margin-bottom: 4px; font-weight: 700; } 
+.card p { color: var(--text); font-size: 14px; font-weight: 500; }
+
+/* MAP & CHART */
+#map { height: 400px; border-radius: 14px; box-shadow: var(--shadow); border: 1px solid var(--primary-soft); z-index: 0; margin-bottom: 32px; }
+.chart-box {
+  background: var(--white); border-radius: 14px; padding: 20px; box-shadow: var(--shadow); 
+  margin-bottom: 28px; height: 380px; display: flex; flex-direction: column;
+}
+.chart-box h3 { color:var(--primary);margin-bottom:10px; font-weight: 600; }
+.chart-box canvas { flex-grow: 1; }
+
+/* ACTIVITY LOG */
+.activity-log {
+  background: #fff; padding: 24px; border-radius: 14px; box-shadow: var(--shadow); margin-bottom: 32px; 
+}
+.activity-log h3 { color: var(--primary); font-size: 18px; margin-bottom: 16px; font-weight: 600; }
+.activity-log ul { list-style: none; padding: 0; max-height: 320px; overflow-y: auto; } 
+.activity-log li {
+  padding: 12px 0; border-bottom: 1px solid #eef; font-size: 14px;
+  color: var(--text); display: flex; justify-content: space-between; align-items: center; 
+}
+.activity-log li span { color: var(--primary); font-weight: 500; }
+.activity-log li small { color: var(--grey); font-size: 12px; }
+
+/* RESPONSIVE */
+@media (max-width: 1024px) { .main-content { padding: 20px; } }
+@media (max-width: 768px) {
+  .sidebar { width: 200px; }
+  .main-content { margin-left: 0; padding: 15px; }
+  .menu-toggle { display: block; }
+  .cards { grid-template-columns: 1fr; }
+  .sidebar.hidden + .main-content { margin-left: 0; }
+  .filter-section { flex-direction: column; align-items: stretch; }
+  #map, .chart-box { height: 300px; }
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar" id="sidebar">
+  <h2>SIPMAS Admin</h2>
+  <a href="#" class="active"><i class="ri-dashboard-line"></i>Dashboard</a>
+  <a href="manajemen-kategori.html"><i class="ri-settings-4-line"></i>Manajemen Kategori</a>
+  <a href="manajemen-user.html"><i class="ri-database-2-line"></i>Manajemen User</a>
+  <a href="#" class="logout-link" id="logoutBtn"><i class="ri-logout-box-line"></i>Logout</a>
+</div>
+
+<div class="main-content" id="mainContent">
+    
+  <header>
+    <div class="header-left">
+        <i class="ri-menu-2-line menu-toggle" id="menuToggle"></i>
+        <h1>Dashboard Admin</h1>
+    </div>
+    <div class="user-info" id="userInfo">
+      <i class="ri-user-3-line"></i> Admin Utama
+    </div>
+  </header>
+
+  <div class="filter-section">
+      <div class="filter-group">
+          <label><i class="ri-map-pin-line"></i> Wilayah:</label>
+          <select id="filterArea">
+              <option value="all">Semua Wilayah</option>
+              <option value="jaksel">Jakarta Selatan</option>
+              <option value="jakpus">Jakarta Pusat</option>
+              <option value="jakbar">Jakarta Barat</option>
+          </select>
+      </div>
+      <div class="filter-group">
+          <label><i class="ri-list-check-2"></i> Kategori:</label>
+          <select id="filterCategory">
+              <option value="all">Semua Kategori</option>
+              <option value="infrastruktur">Infrastruktur</option>
+              <option value="kebersihan">Kebersihan</option>
+              <option value="penerangan">Penerangan</option>
+              <option value="pelayanan">Pelayanan</option>
+              <option value="lainnya">Lainnya</option>
+          </select>
+      </div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <h2 id="totalCount">350</h2>
+      <p>Total Pengaduan</p>
+    </div>
+    <div class="card" style="border-left: 5px solid var(--warning);">
+      <h2 id="processCount">75</h2>
+      <p>Dalam Proses</p>
+    </div>
+    <div class="card" style="border-left: 5px solid var(--success);">
+      <h2 id="doneCount">240</h2>
+      <p>Selesai</p>
+    </div>
+  </div>
+    
+  <div class="chart-box">
+    <h3 id="chartTitle">Statistik Pengaduan - Semua Wilayah</h3>
+    <canvas id="categoryChart"></canvas>
+  </div>
+
+  <h3 style="color:var(--primary); margin-bottom: 10px; font-weight: 600;">Peta Sebaran Aduan</h3>
+  <div id="map"></div>
+    
+  <div class="activity-log">
+    <h3>Aktivitas Pengaduan Terbaru</h3>
+    <ul id="activityList">
+      <li><span>Aduan #2025012 diubah status menjadi Diproses.</span><small>2 jam lalu</small></li>
+      <li><span>Aduan #2025013 diselesaikan oleh Petugas Rizky.</span><small>5 jam lalu</small></li>
+      <li><span>User baru Siti Nurhaliza mendaftar.</span><small>Kemarin</small></li>
+    </ul>
+  </div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    
+    // === 1. Inisialisasi Chart ===
+    const ctx = document.getElementById('categoryChart').getContext('2d');
+    let myChart = new Chart(ctx, {
+      type: 'bar', 
+      data: {
+        // Label disesuaikan dengan dropdown
+        labels: ['Infrastruktur', 'Kebersihan', 'Penerangan', 'Pelayanan', 'Lainnya'],
+        datasets: [{
+          label: 'Jumlah Pengaduan',
+          data: [120, 95, 65, 40, 30], // Data Awal
+          backgroundColor: [
+            '#5B7EEA', '#819CEF', '#A7B9F4', '#CED6F9', '#BCC2D9'
+          ],
+          borderColor: 'var(--primary-light)',
+          borderWidth: 1,
+          borderRadius: 5 
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false, 
+        scales: {
+          y: { beginAtZero: true, ticks: { stepSize: 20 } },
+          x: { grid: { display: false } } 
+        },
+        plugins: { legend: { display: false } }
+      }
+    });
+
+    // === 2. Inisialisasi Peta ===
+    var map = L.map('map').setView([-6.2, 106.8], 11);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+    const allMarkers = [
+        {lat:-6.26, lng:106.81, text:"Jalan Rusak (Jaksel)", area:"jaksel", cat:"infrastruktur", color:"red"},
+        {lat:-6.25, lng:106.80, text:"Sampah (Jaksel)", area:"jaksel", cat:"kebersihan", color:"orange"},
+        {lat:-6.17, lng:106.82, text:"Lampu Mati (Jakpus)", area:"jakpus", cat:"penerangan", color:"red"},
+        {lat:-6.18, lng:106.83, text:"Pelayanan Lambat (Jakpus)", area:"jakpus", cat:"pelayanan", color:"blue"},
+        {lat:-6.16, lng:106.75, text:"Banjir (Jakbar)", area:"jakbar", cat:"infrastruktur", color:"red"}
+    ];
+    let markerLayer = L.layerGroup().addTo(map);
+
+    function renderMarkers(filterArea, filterCat) {
+        markerLayer.clearLayers();
+        allMarkers.forEach(m => {
+            const matchArea = (filterArea === 'all') || (m.area === filterArea);
+            const matchCat = (filterCat === 'all') || (m.cat === filterCat);
+
+            if (matchArea && matchCat) {
+                let color = m.color; 
+                if(filterCat !== 'all') color = 'green'; 
+
+                const iconHtml = `<i class="ri-map-pin-fill" style="color:${color}; font-size:32px; text-shadow: 1px 1px 2px #333;"></i>`;
+                const customIcon = L.divIcon({ className: 'custom-pin', html: iconHtml, iconSize: [32,32], iconAnchor: [16,32], popupAnchor:[0,-30] });
+                
+                L.marker([m.lat, m.lng], {icon: customIcon})
+                 .addTo(markerLayer)
+                 .bindPopup(`<b>${m.text}</b>`);
+            }
+        });
+    }
+    renderMarkers('all', 'all');
+
+    // === 3. Logika Filter Interaktif ===
+    const filterArea = document.getElementById('filterArea');
+    const filterCategory = document.getElementById('filterCategory');
+    const chartTitle = document.getElementById('chartTitle');
+    const totalCount = document.getElementById('totalCount');
+
+    function updateDashboard() {
+        const area = filterArea.value;
+        const cat = filterCategory.value;
+        const areaName = filterArea.options[filterArea.selectedIndex].text;
+        const catName = filterCategory.options[filterCategory.selectedIndex].text;
+
+        let title = `Statistik - ${areaName}`;
+        if(cat !== 'all') title += ` (${catName})`;
+        chartTitle.innerText = title;
+
+        let newData = [];
+        let newTotal = 0;
+
+        // Simulasi Data Dasar berdasarkan Wilayah
+        if (area === 'all') {
+            newData = [120, 95, 65, 40, 30]; 
+            newTotal = 350;
+        } else if (area === 'jaksel') {
+            newData = [80, 20, 15, 10, 5]; 
+            newTotal = 130;
+        } else if (area === 'jakpus') {
+            newData = [30, 40, 50, 20, 10]; 
+            newTotal = 150;
+        } else {
+            newData = [10, 15, 5, 20, 20]; 
+            newTotal = 70;
+        }
+
+        // [UPDATE] Logika Filter Kategori yang Disesuaikan
+        // Jika user memilih kategori spesifik, set nilai kategori lain jadi 0 untuk highlight
+        if (cat === 'infrastruktur') newData = [newData[0], 0, 0, 0, 0];
+        else if (cat === 'kebersihan') newData = [0, newData[1], 0, 0, 0];
+        else if (cat === 'penerangan') newData = [0, 0, newData[2], 0, 0];
+        else if (cat === 'pelayanan') newData = [0, 0, 0, newData[3], 0];
+        else if (cat === 'lainnya') newData = [0, 0, 0, 0, newData[4]];
+        
+        myChart.data.datasets[0].data = newData;
+        myChart.update();
+
+        totalCount.innerText = newTotal;
+        renderMarkers(area, cat);
+        
+        if(area === 'jaksel') map.flyTo([-6.26, 106.81], 13);
+        else if(area === 'jakpus') map.flyTo([-6.18, 106.83], 13);
+        else if(area === 'jakbar') map.flyTo([-6.16, 106.75], 13);
+        else map.flyTo([-6.2, 106.8], 11);
+    }
+
+    filterArea.addEventListener('change', updateDashboard);
+    filterCategory.addEventListener('change', updateDashboard);
+
+    // === Sidebar & Logout ===
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.getElementById('mainContent');
+    const menuToggle = document.getElementById('menuToggle');
+
+    menuToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('hidden');
+        if (window.innerWidth <= 768) mainContent.classList.toggle('full-width');
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", (e) => {
+        e.preventDefault();
+        if(confirm("Yakin ingin keluar?")) location.href = "login.html";
+    });
+});
+</script>
+
+</body>
+</html>

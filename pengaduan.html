@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pengaduan | SIPMAS</title>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --primary: #364C84;
+  --primary-light: #4C63A8;
+  --primary-soft: #EEF1FB;
+  --bg: #F6F8FC;
+  --text: #2E3A59;
+  --white: #fff;
+  --grey: #555;
+  --success: #28a745;
+  --warning: #f57f17;
+  --warning-bg: #fff8e1;
+  --danger: #dc3545;
+  --shadow: 0 4px 16px rgba(54, 76, 132, 0.08);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+/* === Sidebar Style (Sama dengan Dashboard) === */
+.sidebar {
+  width: 250px;
+  background: linear-gradient(180deg, var(--primary) 0%, #2a3b6a 100%);
+  color: var(--white);
+  padding: 28px 22px;
+  display: flex;
+  flex-direction: column;
+}
+.sidebar h2 { 
+  font-size: 22px; margin-bottom: 40px; font-weight: 600; text-align: center; 
+}
+.sidebar a {
+  display: flex; align-items: center; gap: 12px; padding: 14px;
+  margin-bottom: 10px; text-decoration: none; color: #ffffffcc;
+  border-radius: 10px; font-weight: 500; transition: all 0.3s ease;
+}
+.sidebar a:hover, .sidebar a.active {
+  background: rgba(255, 255, 255, 0.18); color: var(--white); transform: translateX(5px);
+}
+.sidebar a i { font-size: 20px; }
+.sidebar a.logout-link { margin-top: auto; } 
+
+/* === Main === */
+.main-content {
+  flex: 1;
+  padding: 30px 40px;
+  overflow-y: auto;
+}
+
+/* === Header Style (Sama dengan Dashboard) === */
+header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 25px; animation: fadeInDown 0.5s ease-out;
+}
+header h1 { font-size: 26px; color: var(--primary); font-weight: 600; }
+.logout-btn {
+  background: var(--primary-soft); padding: 8px 16px; border-radius: 8px;
+  border: 1px solid var(--primary-light); color: var(--primary); cursor: pointer;
+  font-weight: 500; display: flex; align-items: center; gap: 6px;
+  transition: all 0.3s ease;
+}
+.logout-btn:hover {
+  background: var(--primary-light); color: var(--white);
+  box-shadow: 0 4px 10px rgba(54, 76, 132, 0.2); transform: translateY(-2px);
+}
+
+
+/* === Form Card === */
+.card {
+  background: var(--white);
+  border-radius: 14px;
+  padding: 32px;
+  box-shadow: var(--shadow);
+  border: 1px solid #e2e7f7;
+  animation: fadeInUp 0.6s ease-out;
+  animation-fill-mode: both;
+}
+
+/* === Section Title (dengan Ikon) === */
+.section-title {
+  background: var(--primary-light);
+  padding: 12px 20px;
+  border-radius: 10px;
+  color: var(--white);
+  font-weight: 600;
+  margin-bottom: 24px;
+  font-size: 15px;
+  letter-spacing: .3px;
+  box-shadow: 0 2px 6px rgba(54, 76, 132, 0.25);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title.mt-30 {
+  margin-top: 30px;
+}
+
+/* === Form === */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 22px 32px;
+}
+.grid-col-span-2 {
+  grid-column: 1 / 3;
+}
+
+label {
+  font-weight: 500;
+  margin-bottom: 6px;
+  display: block;
+  color: var(--text);
+  font-size: 14px;
+}
+input, select, textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #d0d6ef;
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  font-family: 'Poppins', sans-serif;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--primary);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(54, 76, 132, 0.15);
+}
+textarea {
+  height: 120px;
+  resize: vertical;
+}
+
+/* === Style untuk validasi error === */
+input.input-error,
+select.input-error,
+textarea.input-error {
+  border-color: var(--danger);
+  background-color: #fde8e8;
+}
+input.input-error:focus,
+select.input-error:focus,
+textarea.input-error:focus {
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.15);
+}
+
+/* === Upload Box Interaktif === */
+.upload-box {
+  border: 2px dashed var(--primary-light);
+  border-radius: 10px;
+  padding: 24px;
+  text-align: center;
+  cursor: pointer;
+  background: var(--primary-soft);
+  color: var(--primary);
+  transition: all 0.2s ease;
+}
+.upload-box:hover,
+.upload-box.dragover {
+  background: #e1e4fa;
+  border-color: var(--primary);
+  transform: scale(1.02);
+}
+.upload-box i {
+  font-size: 24px;
+  margin-bottom: 8px;
+  display: block;
+}
+.upload-box b { font-weight: 600; }
+
+/* === File Preview === */
+.file-preview {
+  display: none;
+  background: var(--primary-soft);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--text);
+  animation: fadeIn 0.3s ease;
+}
+.file-preview-info {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.file-preview-info i { color: var(--primary); font-size: 20px; }
+.file-preview-info span {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-left: 8px; font-weight: 500;
+}
+.remove-file-btn {
+  background: none; border: none; color: var(--danger);
+  font-size: 20px; cursor: pointer; padding: 4px; line-height: 1;
+}
+
+/* === Tombol Aksi === */
+.form-actions {
+  margin-top: 32px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  border-top: 1px solid #e2e7f7;
+  padding-top: 24px;
+}
+.btn {
+  padding: 12px 24px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 15px;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-draft {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid var(--primary-light);
+}
+.btn-draft:hover { background: #dee3f8; transform: translateY(-2px); }
+.btn-submit {
+  background: var(--primary);
+  color: var(--white);
+  box-shadow: 0 4px 12px rgba(54, 76, 132, 0.2);
+}
+.btn-submit:hover { background: var(--primary-light); transform: translateY(-2px); }
+
+
+/* === Modal Sukses === */
+.modal-overlay {
+  position: fixed; top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.3s ease;
+}
+.modal-content {
+  background: var(--white);
+  padding: 40px;
+  border-radius: 14px;
+  text-align: center;
+  width: 90%;
+  max-width: 400px;
+  animation: fadeInUp 0.4s ease-out;
+}
+.modal-content i {
+  font-size: 60px;
+  color: var(--success);
+  line-height: 1;
+  margin-bottom: 16px;
+}
+.modal-content h2 {
+  font-size: 22px;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+.modal-content p {
+  font-size: 15px;
+  color: var(--grey);
+  margin-bottom: 24px;
+}
+.modal-content .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+/* === Animasi Keyframes === */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* === Responsif === */
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .main-content { padding: 20px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .grid-col-span-2 { grid-column: 1 / 2; }
+}
+
+</style>
+</head>
+
+<body>
+<div class="sidebar">
+  <h2>SIPMAS</h2>
+  <a href="dashboard-user.html"><i class="ri-home-4-line"></i>Home</a>
+  <a href="pengaduan.html" class="active"><i class="ri-megaphone-line"></i>Buat Pengaduan</a>
+  <a href="status.html"><i class="ri-bar-chart-line"></i>Status Aduan Saya</a>
+  <a href="akun-user.html"><i class="ri-user-line"></i>Akun Saya</a>
+  <a href="login.html" class="logout-link" id="logoutBtn"><i class="ri-logout-box-line"></i>Logout</a>
+</div>
+
+
+<div class="main-content">
+  <header>
+    <h1>Buat Pengaduan</h1>
+    <button class="logout-btn" id="logoutTopBtn"><i class="ri-logout-circle-line"></i>Logout</button>
+  </header>
+
+  <div class="card">
+    <form id="pengaduanForm" novalidate>
+      
+      <div class="section-title"><i class="ri-file-list-3-line"></i>Detail Pengaduan</div>
+      <div class="form-grid">
+        <div>
+          <label for="judul">Judul Pengaduan *</label>
+          <input type="text" id="judul" placeholder="Masukkan judul pengaduan" required>
+        </div>
+        <div>
+          <label for="kategori">Kategori *</label>
+          <select id="kategori" required>
+            <option value="">-- Pilih Kategori --</option>
+            <option value="infrastruktur">Infrastruktur</option>
+            <option value="lingkungan">Lingkungan (Sampah, Banjir, dll)</option>
+            <option value="pelayanan">Pelayanan Publik</option>
+            <option value="lainnya">Lainnya</option>
+          </select>
+        </div>
+        <div class="grid-col-span-2">
+          <label for="deskripsi">Deskripsi *</label>
+          <textarea id="deskripsi" placeholder="Tuliskan detail pengaduan anda" required></textarea>
+        </div>
+      </div>
+
+      <div class="section-title mt-30"><i class="ri-map-pin-line"></i>Lokasi & Lampiran</div>
+      <div class="form-grid">
+        <div>
+          <label for="lokasi">Lokasi Kejadian *</label>
+          <input type="text" id="lokasi" placeholder="cth: Jl. Merdeka No. 10, depan taman" required>
+        </div>
+        <div>
+          <label for="fileInput">Lampiran (Foto/Video/Dokumen)</label>
+          <div class="upload-box" id="dropArea">
+            <i class="ri-upload-cloud-2-line"></i>
+            <span>Drag & drop file, atau <b>klik di sini</b></span>
+          </div>
+          <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.pdf,.mp4" style="display:none">
+          
+          <div id="filePreview" class="file-preview"></div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-draft" type="button" id="draftBtn"><i class="ri-save-3-line"></i> Simpan Draft</button>
+        <button class="btn btn-submit" type="submit"><i class="ri-send-plane-line"></i> Kirim Pengaduan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="successModal" class="modal-overlay">
+  <div class="modal-content">
+    <i class="ri-checkbox-circle-fill"></i>
+    <h2>Pengaduan Terkirim!</h2>
+    <p>Terima kasih, laporan Anda telah kami terima dan akan segera diproses.</p>
+    <button id="closeModalBtn" class="btn btn-submit">Selesai</button>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+  // === Fungsi Logout ===
+  const logout = () => {
+    if (confirm("Yakin ingin keluar?")) {
+      location.href = "login.html";
+    }
+  };
+  document.getElementById("logoutBtn").onclick = logout;
+  document.getElementById("logoutTopBtn").onclick = logout;
+
+  // === Ambil Elemen Form ===
+  const pengaduanForm = document.getElementById("pengaduanForm");
+  const dropArea = document.getElementById("dropArea");
+  const fileInput = document.getElementById("fileInput");
+  // [FIX] Menggunakan 'const'
+  const filePreview = document.getElementById("filePreview"); 
+  const draftBtn = document.getElementById("draftBtn");
+
+  // === Fungsi untuk Menampilkan Preview File ===
+  function handleFile(file) {
+    if (file) {
+      filePreview.innerHTML = `
+        <div class="file-preview-info">
+          <i class="ri-file-3-line"></i>
+          <span>${file.name}</span>
+        </div>
+        <button type="button" class="remove-file-btn" id="removeFileBtn" title="Hapus file">
+          <i class="ri-close-line"></i>
+        </button>
+      `;
+      filePreview.style.display = "flex";
+
+      document.getElementById("removeFileBtn").onclick = () => {
+        clearFile();
+      };
+    }
+  }
+
+  // === Fungsi untuk Menghapus File ===
+  function clearFile() {
+    fileInput.value = null;
+    filePreview.innerHTML = "";
+    filePreview.style.display = "none";
+  }
+
+  // === Interaksi Upload: Klik ===
+  dropArea.onclick = () => {
+    fileInput.click();
+  };
+
+  // === Interaksi Upload: Ganti File (via klik) ===
+  fileInput.onchange = () => {
+    handleFile(fileInput.files[0]);
+  };
+
+  // === Interaksi Upload: Drag & Drop ===
+  ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+    dropArea.addEventListener(eventName, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+    }, false);
+  });
+  ['dragenter', 'dragover'].forEach(eventName => {
+    dropArea.addEventListener(eventName, () => {
+      dropArea.classList.add('dragover');
+    }, false);
+  });
+  dropArea.addEventListener('dragleave', () => {
+    dropArea.classList.remove('dragover');
+  }, false);
+  dropArea.addEventListener('drop', (e) => {
+    dropArea.classList.remove('dragover');
+    let file = e.dataTransfer.files[0];
+    fileInput.files = e.dataTransfer.files;
+    handleFile(file);
+  // [FIX] Menghapus 'G'
+  }, false); 
+
+
+  // === Validasi & Submit Form ===
+  pengaduanForm.onsubmit = function(e) {
+    e.preventDefault();
+    let isValid = true;
+    const requiredFields = pengaduanForm.querySelectorAll("[required]");
+    
+    requiredFields.forEach(field => {
+      field.classList.remove("input-error");
+    });
+
+    requiredFields.forEach(field => {
+      if (field.value.trim() === "") {
+        field.classList.add("input-error");
+        isValid = false;
+      }
+    });
+
+    if (isValid) {
+      // Tampilkan modal sukses
+      document.getElementById("successModal").style.display = "flex";
+      pengaduanForm.reset();
+      clearFile();
+    } else {
+      pengaduanForm.querySelector(".input-error").focus();
+    // [FIX] Menghapus 'tran'
+    }
+  };
+
+  // === Tombol Tutup Modal ===
+  document.getElementById("closeModalBtn").onclick = () => {
+    document.getElementById("successModal").style.display = "none";
+  };
+  
+  // === Tombol Draft (Contoh Interaksi) ===
+  draftBtn.onclick = function() {
+    const originalText = this.innerHTML;
+    this.innerHTML = `<i class="ri-loader-4-line ri-spin"></i> Menyimpan...`;
+    this.disabled = true;
+    
+    setTimeout(() => {
+      this.innerHTML = `<i class="ri-check-line"></i> Draft Disimpan!`;
+    // [FIX] Menghapus 'Setting'
+      setTimeout(() => {
+        this.innerHTML = originalText;
+        this.disabled = false;
+      }, 2000);
+    }, 1500);
+  };
+
+});
+</script>
+
+</body>
+</html>
